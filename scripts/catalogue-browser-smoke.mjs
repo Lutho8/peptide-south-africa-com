@@ -169,12 +169,29 @@ for (const [name,viewport] of [['desktop',{width:1440,height:1000}],['mobile',{w
    await expect(page.getByRole('button',{name:"I've made the payment"})).toHaveCount(0);
    await expect(page.getByRole('link',{name:'Return to checkout'})).toHaveCount(0);
    const trackOrder = page.getByRole('link',{name:'Track this order securely'});
-   const orderStatus = page.getByRole('main').getByRole('status');
+   const orderStatus = page.getByRole('main').getByRole('status', { name: 'Order payment status' });
    await trackOrder.click();
+   await expect(orderStatus).toContainText('Awaiting bank confirmation');
+   let proofUploads = 0;
+   await page.route('**/api/eft-payment-proof', async (route) => {
+     const payload = route.request().postDataJSON();
+     assert.equal(payload.token, new URL(page.url()).hash.slice(1));
+     assert.equal(Buffer.from(payload.file, 'base64').toString(), '%PDF-1.4 fixture');
+     proofUploads += 1;
+     await route.fulfill({ json: { received: true } });
+   });
+   await page.getByText('Upload proof of payment (optional)', { exact: true }).click();
+   await page.getByLabel('Proof of payment file').setInputFiles({
+     name: 'proof.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 fixture'),
+   });
+   await page.getByRole('button', { name: 'Submit proof' }).click();
+   await expect(page.getByText('Proof received.', { exact: false })).toBeVisible();
+   assert.equal(proofUploads, 1);
    await expect(orderStatus).toContainText('Awaiting bank confirmation');
    paymentStatus = 'paid';
    await page.getByRole('button',{name:'Check again'}).click();
    await expect(orderStatus).toContainText('Payment confirmed');
+   await expect(page.getByText('Upload proof of payment (optional)', { exact: true })).toHaveCount(0);
    paymentStatus = 'expired';
    await page.getByRole('button',{name:'Check again'}).click();
    await expect(orderStatus).toContainText('invalid or expired');

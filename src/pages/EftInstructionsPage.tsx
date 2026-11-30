@@ -9,6 +9,7 @@ import {
   BadgeCheck,
   MessageCircle,
 } from "lucide-react";
+import PaymentProofUpload from "@/components/PaymentProofUpload";
 import SEO from "@/components/SEO";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import CheckoutStepper from "@/components/CheckoutStepper";
@@ -129,11 +130,13 @@ export default function EftInstructionsPage() {
   );
   const statusPath = user && data.orderId ? `/order/${data.orderId}` : "/track-order";
 
+  const trackingToken = data.trackingUrl?.split("#")[1];
+
   const steps = [
     {
       icon: Smartphone,
       title: "Open your banking app",
-      body: "Capitec, FNB, Standard Bank, Absa, Nedbank or TymeBank — any SA bank works.",
+      body: "Choose a bank transfer to the Capitec account shown below. If your app offers PayShap to this account, check that you can enter the full payment reference before sending.",
     },
     {
       icon: PenLine,
@@ -222,8 +225,9 @@ export default function EftInstructionsPage() {
             <h2 className="font-display text-lg font-semibold text-foreground">After you pay</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
               You can close this page and use the secure link in your EFT instructions email to check your order. We’ll email you once we match the deposit.
-              If you need help matching the payment, send your proof to PSA support.
+              If you need help matching the payment, you can upload your receipt or contact PSA support.
             </p>
+            {trackingToken ? <PaymentProofUpload token={trackingToken} /> : user && data.orderId ? <PaymentProofUpload orderId={data.orderId} /> : null}
             <div className="mt-4 flex flex-col gap-3 sm:flex-row">
               {data.trackingUrl ? (
                 <a href={data.trackingUrl} className="rounded-lg bg-primary px-4 py-3 text-center text-sm font-semibold text-primary-foreground">

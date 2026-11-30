@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { CheckCircle, Loader2, XCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import PaymentProofUpload from "@/components/PaymentProofUpload";
 import SEO from "@/components/SEO";
 import { COPY } from "@/lib/copy";
 
@@ -10,6 +11,7 @@ type OrderStatus = "pending" | "paid" | "failed" | "cancelled";
 interface OrderRow {
   id: string;
   status: OrderStatus;
+  payment_provider: string | null;
   total: number;
   currency: string;
   paid_at: string | null;
@@ -30,7 +32,7 @@ export default function OrderStatusPage() {
     const load = async () => {
       const { data } = await supabase
         .from("orders")
-        .select("id,status,total,currency,paid_at,order_description,created_at")
+        .select("id,status,total,currency,paid_at,order_description,created_at,payment_provider")
         .eq("id", id)
         .maybeSingle();
       if (cancelled) return;
@@ -122,6 +124,7 @@ export default function OrderStatusPage() {
                 {formatMoney(Number(order.total), order.currency)}
               </span>
             </div>
+            {isPending && order.payment_provider === "eft_capitec" && <PaymentProofUpload key={order.id} orderId={order.id} />}
             {isPending && (
               <p className="mt-3 text-xs text-muted-foreground">
                 Already paid by EFT? Please don’t pay again. We’ll email you once we match the deposit to your order.

@@ -70,3 +70,16 @@ bank transaction time when recovering a timed-out operator request.
    and its timestamp and confirm that it has settled and has not been reversed.
    Submit that approved deposit individually through the procedure above.
    The matcher reads local files only and has no access to payment credentials.
+
+## Review uploaded receipts
+
+Authorized payment staff can open the private `eft-payment-proofs` bucket in
+the Supabase Storage dashboard. Each folder is the storefront order UUID.
+Look up that UUID in `psa_orders` to find the EFT reference and amount, then
+confirm the posted credit in Capitec before using the reconciliation workflow.
+Uploading a receipt does not alter settlement or fulfilment status.
+
+Apply the private bucket migration before releasing the upload form. For an
+automatic intake integration, use an authorized feed of posted Capitec credits
+with a stable transaction identifier, full reference and amount. Route missing
+references, duplicate candidates and amount mismatches to staff review.

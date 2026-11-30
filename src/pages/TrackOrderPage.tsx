@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import PaymentProofUpload from "@/components/PaymentProofUpload";
 import SEO from "@/components/SEO";
 import { formatZAR } from "@/lib/price";
 
@@ -66,7 +67,7 @@ export default function TrackOrderPage() {
       <div className="container py-20">
         <div className="mx-auto max-w-md rounded-2xl border bg-card p-7">
           <h1 className="font-display text-3xl font-bold">Track your order</h1>
-          <div className="mt-5 text-sm" role="status">
+          <div className="mt-5 text-sm" role="status" aria-label="Order payment status">
             {message && <p className="text-muted-foreground">{message}</p>}
             {result && (
               <div className="space-y-3">
@@ -77,6 +78,7 @@ export default function TrackOrderPage() {
               </div>
             )}
           </div>
+          {token && result?.status === "pending" && <PaymentProofUpload key={token} token={token} />}
           {token && (
             <button type="button" disabled={checking} className="mt-4 min-h-11 rounded-lg border px-4 py-2 text-sm font-semibold disabled:opacity-60" onClick={() => setRefreshCount((count) => count + 1)}>
               Check again
