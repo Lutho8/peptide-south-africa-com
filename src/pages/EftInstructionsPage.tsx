@@ -138,7 +138,7 @@ export default function EftInstructionsPage() {
     {
       icon: PenLine,
       title: `Use reference ${paymentReference} exactly`,
-      body: "This is how we match your payment to your order automatically. No reference = delayed dispatch.",
+      body: "We use this reference and the exact amount to match your deposit. A missing or incorrect reference can delay confirmation.",
     },
     {
       icon: BadgeCheck,
@@ -221,7 +221,7 @@ export default function EftInstructionsPage() {
           <section className="mt-8 rounded-lg border border-border bg-card p-6">
             <h2 className="font-display text-lg font-semibold text-foreground">After you pay</h2>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              Keep this page open or save your EFT instructions email. Check back for confirmation after the transfer clears.
+              You can close this page and use the secure link in your EFT instructions email to check your order. We’ll email you once we match the deposit.
               If you need help matching the payment, send your proof to PSA support.
             </p>
             <div className="mt-4 flex flex-col gap-3 sm:flex-row">
@@ -240,7 +240,7 @@ export default function EftInstructionsPage() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 rounded-lg border border-border px-4 py-3 text-sm font-semibold text-foreground hover:bg-muted"
               >
-                <MessageCircle className="h-4 w-4" /> Send proof of payment
+                <MessageCircle className="h-4 w-4" /> Get help matching a payment
               </a>
             </div>
           </section>

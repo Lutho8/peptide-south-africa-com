@@ -101,7 +101,7 @@ export default function OrderStatusPage() {
 
         {notFound && !loading && (
           <p className="mt-4 max-w-md text-muted-foreground">
-            We couldn't find that order. If you just paid, refresh in a moment — confirmations sometimes take up to a minute.
+            We couldn't find that order. Try the tracking link in your EFT instructions email or contact support.
           </p>
         )}
 
@@ -124,7 +124,7 @@ export default function OrderStatusPage() {
             </div>
             {isPending && (
               <p className="mt-3 text-xs text-muted-foreground">
-                {COPY.thank_you.en} — {COPY.thank_you.de}
+                Already paid by EFT? Please don’t pay again. We’ll email you once we match the deposit to your order.
               </p>
             )}
           </div>
