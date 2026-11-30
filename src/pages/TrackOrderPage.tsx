@@ -6,7 +6,7 @@ import { formatZAR } from "@/lib/price";
 type Result = { status: string; total: number; currency: string };
 
 const paymentLabels: Record<string, string> = {
-  pending: "Awaiting EFT payment",
+  pending: "Awaiting bank confirmation",
   paid: "Payment confirmed",
   cancelled: "Order cancelled",
   failed: "Payment could not be confirmed",
@@ -72,7 +72,7 @@ export default function TrackOrderPage() {
               <div className="space-y-3">
                 <p>Payment status <strong>{paymentLabels[result.status] ?? "Contact support for an update"}</strong></p>
                 <p>Total <strong>{formatZAR(Number(result.total))}</strong></p>
-                {result.status === "pending" && <p className="text-muted-foreground">If you have already transferred the funds, allow time for your bank to clear the transfer. We update this status after verifying the deposit.</p>}
+                {result.status === "pending" && <p className="text-muted-foreground">Already paid? Please don’t pay again. We’ll email you once we’ve matched the deposit to your order.</p>}
                 {result.status === "paid" && <p className="text-muted-foreground">Look for the separate shipping email with your courier tracking link once your parcel is dispatched.</p>}
               </div>
             )}

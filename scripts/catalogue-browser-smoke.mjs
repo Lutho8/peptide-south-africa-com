@@ -161,7 +161,7 @@ for (const [name,viewport] of [['desktop',{width:1440,height:1000}],['mobile',{w
    await submit.tap();
    await expect(page.getByRole('heading',{name:'Pay by EFT',exact:true})).toBeVisible();
    assert.equal(submissions,2);
-   const proofLink = page.getByRole('link',{name:'Send proof of payment'});
+   const proofLink = page.getByRole('link',{name:'Get help matching a payment'});
    const proofUrl = new URL(await proofLink.getAttribute('href'));
    assert.equal(proofUrl.origin,'https://wa.me');
    assert.match(proofUrl.pathname,/^\/27\d{9}$/);
@@ -171,7 +171,7 @@ for (const [name,viewport] of [['desktop',{width:1440,height:1000}],['mobile',{w
    const trackOrder = page.getByRole('link',{name:'Track this order securely'});
    const orderStatus = page.getByRole('main').getByRole('status');
    await trackOrder.click();
-   await expect(orderStatus).toContainText('Awaiting EFT payment');
+   await expect(orderStatus).toContainText('Awaiting bank confirmation');
    paymentStatus = 'paid';
    await page.getByRole('button',{name:'Check again'}).click();
    await expect(orderStatus).toContainText('Payment confirmed');
