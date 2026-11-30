@@ -102,3 +102,10 @@ CREATE POLICY "coa_vault_owner_update" ON "storage"."objects"
   TO "authenticated"
   USING (((bucket_id = 'coa-vault'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text)))
   WITH CHECK (((bucket_id = 'coa-vault'::text) AND ((storage.foldername(name))[1] = (( SELECT auth.uid() AS uid))::text)));
+
+CREATE POLICY "Keep payment proofs private" ON "storage"."objects"
+  AS RESTRICTIVE
+  FOR ALL
+  TO "anon", "authenticated"
+  USING ((bucket_id <> 'eft-payment-proofs'::text))
+  WITH CHECK ((bucket_id <> 'eft-payment-proofs'::text));
