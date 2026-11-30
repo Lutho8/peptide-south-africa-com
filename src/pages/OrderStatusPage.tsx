@@ -44,6 +44,10 @@ export default function OrderStatusPage() {
       setLoading(false);
     };
     load();
+    const refreshOnReturn = () => {
+      if (document.visibilityState === "visible") void load();
+    };
+    document.addEventListener("visibilitychange", refreshOnReturn);
 
     const channel = supabase
       .channel(`order:${id}`)
@@ -58,6 +62,7 @@ export default function OrderStatusPage() {
 
     return () => {
       cancelled = true;
+      document.removeEventListener("visibilitychange", refreshOnReturn);
       supabase.removeChannel(channel);
     };
   }, [id]);

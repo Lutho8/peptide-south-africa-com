@@ -16,14 +16,17 @@ const paymentLabels: Record<string, string> = {
 export default function TrackOrderPage() {
   const { hash } = useLocation();
   const token = hash.slice(1);
+  return <OrderTracking key={token} token={token} />;
+}
+
+function OrderTracking({ token }: { token: string }) {
   const [result, setResult] = useState<Result | null>(null);
   const [message, setMessage] = useState("");
   const [refreshCount, setRefreshCount] = useState(0);
   const [checking, setChecking] = useState(false);
 
   useEffect(() => {
-    setResult(null);
-    setMessage(token ? "Checking your order…" : "Open the secure link in your EFT instructions email to check your payment status.");
+    if (!token) setMessage("Open the secure link in your EFT instructions email to check your payment status.");
     setChecking(Boolean(token));
     if (!token) return;
 
@@ -42,6 +45,7 @@ export default function TrackOrderPage() {
             setMessage("Please wait a minute before checking again.");
             return;
           }
+          if (response.status === 404) setResult(null);
           setMessage(response.status === 404
             ? "This tracking link is invalid or expired. Contact support for help locating your order."
             : "Order status is temporarily unavailable. Try checking again.");
@@ -61,26 +65,40 @@ export default function TrackOrderPage() {
     return () => controller.abort();
   }, [token, refreshCount]);
 
+  useEffect(() => {
+    if (result?.status !== "pending" || checking) return;
+    const refresh = () => {
+      if (document.visibilityState === "visible") setRefreshCount((count) => count + 1);
+    };
+    document.addEventListener("visibilitychange", refresh);
+    const timer = window.setTimeout(refresh, 20_000);
+    return () => {
+      document.removeEventListener("visibilitychange", refresh);
+      window.clearTimeout(timer);
+    };
+  }, [result, checking]);
+
   return (
     <>
       <SEO title="Track your order" description="Check your payment status" path="/track-order" noindex />
-      <div className="container py-20">
-        <div className="mx-auto max-w-md rounded-2xl border bg-card p-7">
+      <div className="container py-8 sm:py-20">
+        <div className="mx-auto max-w-md rounded-2xl border bg-card p-5 sm:p-7">
           <h1 className="font-display text-3xl font-bold">Track your order</h1>
           <div className="mt-5 text-sm" role="status" aria-label="Order payment status">
+            {checking && !result && <p>Checking your order…</p>}
             {message && <p className="text-muted-foreground">{message}</p>}
             {result && (
               <div className="space-y-3">
                 <p>Payment status <strong>{paymentLabels[result.status] ?? "Contact support for an update"}</strong></p>
                 <p>Total <strong>{formatZAR(Number(result.total))}</strong></p>
-                {result.status === "pending" && <p className="text-muted-foreground">Already paid? Please don’t pay again. We’ll email you once we’ve matched the deposit to your order.</p>}
+                {result.status === "pending" && <p className="text-muted-foreground">Already paid? Please don’t pay again. This page checks automatically when you return and while it’s open. We’ll email you once we’ve matched the deposit to your order.</p>}
                 {result.status === "paid" && <p className="text-muted-foreground">Look for the separate shipping email with your courier tracking link once your parcel is dispatched.</p>}
               </div>
             )}
           </div>
           {token && result?.status === "pending" && <PaymentProofUpload key={token} token={token} />}
           {token && (
-            <button type="button" disabled={checking} className="mt-4 min-h-11 rounded-lg border px-4 py-2 text-sm font-semibold disabled:opacity-60" onClick={() => setRefreshCount((count) => count + 1)}>
+            <button type="button" disabled={checking} className="mt-4 min-h-11 w-full rounded-lg sm:w-auto border px-4 py-2 text-sm font-semibold disabled:opacity-60" onClick={() => setRefreshCount((count) => count + 1)}>
               Check again
             </button>
           )}

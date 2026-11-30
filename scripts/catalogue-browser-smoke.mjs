@@ -189,7 +189,7 @@ for (const [name,viewport] of [['desktop',{width:1440,height:1000}],['mobile',{w
    assert.equal(proofUploads, 1);
    await expect(orderStatus).toContainText('Awaiting bank confirmation');
    paymentStatus = 'paid';
-   await page.getByRole('button',{name:'Check again'}).click();
+   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
    await expect(orderStatus).toContainText('Payment confirmed');
    await expect(page.getByText('Upload proof of payment (optional)', { exact: true })).toHaveCount(0);
    paymentStatus = 'expired';
