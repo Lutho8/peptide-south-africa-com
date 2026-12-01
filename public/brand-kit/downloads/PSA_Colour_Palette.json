@@ -1,0 +1,92 @@
+{
+  "brand": "Peptide South Africa",
+  "source_version": "3.2",
+  "colour_space": "sRGB",
+  "note": "HEX and RGB values from Brand Kit v3.2. Vital Sand is reserved for PSA Pets. No Pantone or CMYK equivalents are supplied.",
+  "colours": [
+    {
+      "name": "Precision Navy",
+      "hex": "#082B57",
+      "rgb": [
+        8,
+        43,
+        87
+      ],
+      "role": "Authority, data and professional; core apparel, outerwear and travel"
+    },
+    {
+      "name": "Clinical Teal",
+      "hex": "#55C8BE",
+      "rgb": [
+        85,
+        200,
+        190
+      ],
+      "role": "Care, clarity and progress; training tops, visibility and wellness events"
+    },
+    {
+      "name": "Signal Teal",
+      "hex": "#149F99",
+      "rgb": [
+        20,
+        159,
+        153
+      ],
+      "role": "Action, digital and movement; race-day accents, limited drops and staff visibility"
+    },
+    {
+      "name": "Peptide Mist",
+      "hex": "#E8F7F5",
+      "rgb": [
+        232,
+        247,
+        245
+      ],
+      "role": "Space, calm and retail"
+    },
+    {
+      "name": "Studio White",
+      "hex": "#FFFFFF",
+      "rgb": [
+        255,
+        255,
+        255
+      ],
+      "role": "Warm-weather kit, equipment and recovery"
+    },
+    {
+      "name": "Clinical Ink",
+      "hex": "#0B1F33",
+      "rgb": [
+        11,
+        31,
+        51
+      ],
+      "role": "Copy, contrast and confidence"
+    },
+    {
+      "name": "Vital Sand",
+      "hex": "#D8B38A",
+      "rgb": [
+        216,
+        179,
+        138
+      ],
+      "role": "PSA Pets only; pet-partner, veterinary and animal-wellness microcapsules"
+    }
+  ],
+  "allocation": {
+    "master_brand": {
+      "Studio White": 55,
+      "Precision Navy": 25,
+      "Teal": 15,
+      "Line accent": 5
+    },
+    "performance_apparel": {
+      "Precision Navy": 40,
+      "Clinical Teal": 25,
+      "Studio White": 25,
+      "Signal Teal": 10
+    }
+  }
+}

@@ -1,0 +1,50 @@
+PEPTIDE SOUTH AFRICA — MERCH DESIGNER VISUAL BRIEF
+TANK + OVERSIZED T-SHIRT
+
+SUPPLIED VISUAL CONCEPTS
+Front and back concepts are provided for four requested colourways:
+- Tank: Black #000000, with the original white PSA signal mark and horizontal lockup.
+- Tank: Clinical Teal #55C8BE, with the original full-colour PSA master mark and logo.
+- Oversized T-shirt: Precision Navy #082B57, with the original white PSA signal mark and horizontal lockup.
+- Oversized T-shirt: Vital Sand #D8B38A, with the original full-colour PSA master mark and logo.
+
+The concepts use the existing PSA line “Peptide care. Made clear.”, shown uppercase in the artwork. Placement, final scale and line breaks remain for design review. Use the supplied original PNG artwork as the identity source for production files.
+
+EXACT GARMENT REFERENCES
+Tank: Gymshark Conditioning Club Tank, black.
+https://row.gymshark.com/products/gymshark-conditioning-club-tank-black-ss25
+T-shirt: Gymshark Conditioning Club Oversized T-Shirt, black.
+https://row.gymshark.com/products/gymshark-conditioning-club-oversized-t-shirt-black-ss25
+
+Follow each garment's own reference. The tank uses the oversized body, broad shoulder coverage, round neckline and open armholes shown in its photographs. The T-shirt uses oversized proportions, dropped shoulders and wide short sleeves reaching toward the elbow. Preserve the compact front detailing and dominant back branding composition.
+
+ARTWORK DIRECTION
+Wearer's left chest: supplied PSA signal mark.
+Wearer's right chest: compact placement of PEPTIDE CARE. MADE CLEAR.
+Upper/mid-back: supplied PSA horizontal logo in the large branding zone, with its proportions intact.
+Below the back logo: the same existing tagline in a compact centred area. No invented collection names, founding years or origin claims.
+White identity on Black and Precision Navy; original full-colour identity on Clinical Teal and Vital Sand.
+
+DESIGNER NEXT STEPS
+Refine the supplied front/back concepts beside the exact reference photographs. Confirm composition, logo scale and tagline placement, then prepare editable artwork, millimetre placement drawings and a technical sheet. Finalise the garment measurements, fabric composition/GSM and decoration method with the supplier. Submit fabric/colour samples and finished fit samples before production approval.
+
+REFERENCE PRODUCT DETAILS
+Tank: 100% recycled polyester, oversized, lightweight/sweat-wicking; SKU A2B4U-BB2J.
+T-shirt: 100% polyester, oversized; SKU A2B5Y-BB2J.
+These describe the Gymshark references. PSA manufacturing materials and measurements remain to be confirmed with the designer and supplier.
+
+ASSETS
+The original kit supplies transparent PNG artwork: signal marks 388 × 388 px and full logos 1192 × 388 px. Prepare and approve any required vector production master against these originals. The rendered concepts show design intent; they do not replace the original identity files.
+
+PACK CONTENTS
+Open merch-brief.html after extracting the complete ZIP.
+mockups/: four PNG concept boards, each 1536 x 1024 px with front and back views.
+reference-assets/: four original tank photographs and the original T-shirt front/back photographs.
+brand-assets/: all eight original PSA logo and signal-mark PNGs.
+downloads/: this brief and the colour palette in SVG, CSV, CSS and JSON formats.
+REFERENCE_SOURCES.json: original source product/image URLs.
+MOCKUP_PROMPTS.json: the prompt set used with built-in image generation.
+
+LIVE LINKS
+Designer brief: https://www.peptide-south-africa.com/brand-kit/merch-brief.html
+Original kit: https://www.peptide-south-africa.com/brand-kit/
