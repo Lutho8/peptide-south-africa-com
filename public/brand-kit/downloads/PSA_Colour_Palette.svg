@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1320" height="1120" viewBox="0 0 1320 1120" role="img" aria-labelledby="title description">
+<title id="title">Peptide South Africa brand colour palette</title>
+<desc id="description">Seven editable colour swatches with exact HEX and RGB values from Brand Kit version 3.2. Vital Sand is reserved for PSA Pets only.</desc>
+<rect width="1320" height="1120" fill="#FFFFFF"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<rect width="1320" height="210" fill="#082B57"/>
+<text x="56" y="64" fill="#55C8BE" font-size="18" font-weight="700" letter-spacing="2">PEPTIDE SOUTH AFRICA</text>
+<text x="56" y="126" fill="#FFFFFF" font-size="46" font-weight="700">Brand colour palette</text>
+<text x="56" y="170" fill="#FFFFFF" font-size="19">Designer reference · Brand Kit v3.2 · Exact HEX and RGB values</text>
+
+<g id="precision-navy">
+<rect x="56.00" y="246" width="386.67" height="248" rx="12" fill="#FFFFFF" stroke="#D5E0E7"/>
+<rect x="57.00" y="247" width="384.67" height="111" rx="11" fill="#082B57"/>
+<rect x="57.00" y="338" width="384.67" height="20" fill="#082B57"/>
+<line x1="56.00" y1="358" x2="442.67" y2="358" stroke="#D5E0E7"/>
+<text x="78.00" y="398" fill="#082B57" font-size="24" font-weight="700">Precision Navy</text>
+<text x="78.00" y="437" fill="#0B1F33" font-size="20">HEX  #082B57</text>
+<text x="78.00" y="469" fill="#0B1F33" font-size="18">RGB  8, 43, 87</text>
+</g>
+<g id="clinical-teal">
+<rect x="466.67" y="246" width="386.67" height="248" rx="12" fill="#FFFFFF" stroke="#D5E0E7"/>
+<rect x="467.67" y="247" width="384.67" height="111" rx="11" fill="#55C8BE"/>
+<rect x="467.67" y="338" width="384.67" height="20" fill="#55C8BE"/>
+<line x1="466.67" y1="358" x2="853.33" y2="358" stroke="#D5E0E7"/>
+<text x="488.67" y="398" fill="#082B57" font-size="24" font-weight="700">Clinical Teal</text>
+<text x="488.67" y="437" fill="#0B1F33" font-size="20">HEX  #55C8BE</text>
+<text x="488.67" y="469" fill="#0B1F33" font-size="18">RGB  85, 200, 190</text>
+</g>
+<g id="signal-teal">
+<rect x="877.33" y="246" width="386.67" height="248" rx="12" fill="#FFFFFF" stroke="#D5E0E7"/>
+<rect x="878.33" y="247" width="384.67" height="111" rx="11" fill="#149F99"/>
+<rect x="878.33" y="338" width="384.67" height="20" fill="#149F99"/>
+<line x1="877.33" y1="358" x2="1264.00" y2="358" stroke="#D5E0E7"/>
+<text x="899.33" y="398" fill="#082B57" font-size="24" font-weight="700">Signal Teal</text>
+<text x="899.33" y="437" fill="#0B1F33" font-size="20">HEX  #149F99</text>
+<text x="899.33" y="469" fill="#0B1F33" font-size="18">RGB  20, 159, 153</text>
+</g>
+<g id="peptide-mist">
+<rect x="56.00" y="526" width="386.67" height="248" rx="12" fill="#FFFFFF" stroke="#D5E0E7"/>
+<rect x="57.00" y="527" width="384.67" height="111" rx="11" fill="#E8F7F5"/>
+<rect x="57.00" y="618" width="384.67" height="20" fill="#E8F7F5"/>
+<line x1="56.00" y1="638" x2="442.67" y2="638" stroke="#D5E0E7"/>
+<text x="78.00" y="678" fill="#082B57" font-size="24" font-weight="700">Peptide Mist</text>
+<text x="78.00" y="717" fill="#0B1F33" font-size="20">HEX  #E8F7F5</text>
+<text x="78.00" y="749" fill="#0B1F33" font-size="18">RGB  232, 247, 245</text>
+</g>
+<g id="studio-white">
+<rect x="466.67" y="526" width="386.67" height="248" rx="12" fill="#FFFFFF" stroke="#D5E0E7"/>
+<rect x="467.67" y="527" width="384.67" height="111" rx="11" fill="#FFFFFF"/>
+<rect x="467.67" y="618" width="384.67" height="20" fill="#FFFFFF"/>
+<line x1="466.67" y1="638" x2="853.33" y2="638" stroke="#D5E0E7"/>
+<text x="488.67" y="678" fill="#082B57" font-size="24" font-weight="700">Studio White</text>
+<text x="488.67" y="717" fill="#0B1F33" font-size="20">HEX  #FFFFFF</text>
+<text x="488.67" y="749" fill="#0B1F33" font-size="18">RGB  255, 255, 255</text>
+</g>
+<g id="clinical-ink">
+<rect x="877.33" y="526" width="386.67" height="248" rx="12" fill="#FFFFFF" stroke="#D5E0E7"/>
+<rect x="878.33" y="527" width="384.67" height="111" rx="11" fill="#0B1F33"/>
+<rect x="878.33" y="618" width="384.67" height="20" fill="#0B1F33"/>
+<line x1="877.33" y1="638" x2="1264.00" y2="638" stroke="#D5E0E7"/>
+<text x="899.33" y="678" fill="#082B57" font-size="24" font-weight="700">Clinical Ink</text>
+<text x="899.33" y="717" fill="#0B1F33" font-size="20">HEX  #0B1F33</text>
+<text x="899.33" y="749" fill="#0B1F33" font-size="18">RGB  11, 31, 51</text>
+</g>
+<g id="vital-sand">
+<rect x="56" y="834" width="1208" height="166" rx="12" fill="#FFFFFF" stroke="#D5E0E7"/>
+<rect x="57" y="835" width="238" height="164" rx="11" fill="#D8B38A"/>
+<rect x="277" y="835" width="18" height="164" fill="#D8B38A"/>
+<text x="327" y="876" fill="#082B57" font-size="24" font-weight="700">Vital Sand</text>
+<text x="327" y="915" fill="#0B1F33" font-size="20">HEX  #D8B38A</text>
+<text x="327" y="947" fill="#0B1F33" font-size="18">RGB  216, 179, 138</text>
+<rect x="760" y="861" width="244" height="40" rx="6" fill="#082B57"/>
+<text x="780" y="888" fill="#FFFFFF" font-size="18" font-weight="700">PSA PETS ONLY</text>
+<text x="760" y="935" fill="#0B1F33" font-size="18">Pet-partner, veterinary and</text>
+<text x="760" y="964" fill="#0B1F33" font-size="18">animal-wellness microcapsules.</text>
+</g>
+<text x="56" y="1047" fill="#082B57" font-size="17">Editable vector swatches · Screen colour values · No Pantone or CMYK equivalents supplied</text>
+<text x="56" y="1080" fill="#0B1F33" font-size="16">Confirm physical fabric, ink and thread samples with the supplier before production.</text>
+</g>
+</svg>

@@ -1,0 +1,25 @@
+/* Peptide South Africa — Brand Kit v3.2 */
+/* Exact HEX values. Vital Sand is reserved for PSA Pets only. */
+:root {
+  /* Authority, data and professional; core apparel, outerwear and travel */
+  --psa-precision-navy: #082B57;
+  --psa-precision-navy-rgb: 8, 43, 87;
+  /* Care, clarity and progress; training tops, visibility and wellness events */
+  --psa-clinical-teal: #55C8BE;
+  --psa-clinical-teal-rgb: 85, 200, 190;
+  /* Action, digital and movement; race-day accents, limited drops and staff visibility */
+  --psa-signal-teal: #149F99;
+  --psa-signal-teal-rgb: 20, 159, 153;
+  /* Space, calm and retail */
+  --psa-peptide-mist: #E8F7F5;
+  --psa-peptide-mist-rgb: 232, 247, 245;
+  /* Warm-weather kit, equipment and recovery */
+  --psa-studio-white: #FFFFFF;
+  --psa-studio-white-rgb: 255, 255, 255;
+  /* Copy, contrast and confidence */
+  --psa-clinical-ink: #0B1F33;
+  --psa-clinical-ink-rgb: 11, 31, 51;
+  /* PSA Pets only; pet-partner, veterinary and animal-wellness microcapsules */
+  --psa-vital-sand: #D8B38A;
+  --psa-vital-sand-rgb: 216, 179, 138;
+}
