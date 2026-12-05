@@ -32,7 +32,7 @@ const PILLARS = [
     icon: Thermometer,
     title: "Cold-Chain Integrity",
     detail:
-      "Lyophilised vials ship in insulated packaging with phase-change gel packs from our Johannesburg facility. Same-day dispatch before 14:00 SAST.",
+      "Lyophilised vials ship from our Cape Town facility in insulated packaging with phase-change gel packs. Same-day dispatch before 14:00 SAST.",
     proof: "2–8 °C controlled handoff",
   },
   {
