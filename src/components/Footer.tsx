@@ -113,9 +113,9 @@ export default function Footer() {
         </div>
         <div className="mt-8 grid gap-3 border-t border-border pt-6 text-left sm:grid-cols-2">
           <div className="rounded-xl border border-border bg-background/60 p-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-foreground">Research-use notice</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-foreground">Research use and regulatory status</p>
             <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-              Products are supplied solely for lawful laboratory research and are not for human use or consumption. Animal findings describe published study models, not veterinary treatment directions. Website content is general research information only and is not medical advice, diagnosis or treatment guidance.
+              Peptide South Africa supplies the products in its research catalogue for lawful laboratory research only. These products are not intended for human use or to diagnose, treat, cure or prevent disease in people or animals. Information on this website is for research purposes and does not constitute medical or veterinary advice. Peptide South Africa makes no claim that the products in its research catalogue are registered or approved by the South African Health Products Regulatory Authority (SAHPRA).
             </p>
           </div>
           <div className="rounded-xl border border-border bg-background/60 p-4">

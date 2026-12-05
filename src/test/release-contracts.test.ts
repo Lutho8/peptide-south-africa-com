@@ -209,9 +209,11 @@ describe("release contracts", () => {
   it("publishes both the research-use and supplier-report scope notices", () => {
     const footer = read("src/components/Footer.tsx");
     const terms = read("src/pages/TermsPage.tsx");
-    expect(footer).toContain("Research-use notice");
-    expect(footer).toContain("not for human use or consumption");
-    expect(footer).toContain("Animal findings describe published study models, not veterinary treatment directions");
+    expect(footer).toContain("Research use and regulatory status");
+    expect(footer).toContain("for lawful laboratory research only");
+    expect(footer).toContain("not intended for human use or to diagnose, treat, cure or prevent disease in people or animals");
+    expect(footer).toContain("does not constitute medical or veterinary advice");
+    expect(footer).toContain("makes no claim that the products in its research catalogue are registered or approved by the South African Health Products Regulatory Authority (SAHPRA)");
     expect(footer).toContain("A published supplier COA verifies the submitted supplier sample");
     expect(terms).toContain("Website content is general information only and is not medical advice");
     expect(terms).toContain("does not authenticate an individual vial");
