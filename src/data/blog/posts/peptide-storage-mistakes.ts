@@ -1,0 +1,52 @@
+import type { BlogPost } from "../types";
+
+export const post: BlogPost = {
+  slug: "peptide-storage-mistakes",
+  title: "5 Peptide Storage Mistakes That Can Shorten Shelf Life",
+  metaTitle: "5 Peptide Storage Mistakes | Peptide South Africa",
+  metaDescription: "Learn how temperature, light, moisture, formulation and recordkeeping affect peptide storage and what to check on the product label.",
+  keyword: "peptide storage mistakes",
+  publishedAt: "2026-12-05",
+  updatedAt: "2026-12-05",
+  readingMinutes: 3,
+  category: "Storage & handling",
+  hero: {
+    eyebrow: "Peptide storage guide",
+    summary: "Fridge shelf, door or freezer? Start with the instructions for the exact product. Its form, formulation and temperature history all affect where it belongs and how long it can be kept.",
+  },
+  body: [
+    {
+      type: "table",
+      headers: ["Storage mistake", "What to check"],
+      rows: [
+        ["Assuming colder is always better", "Labelled temperature range and freezing instructions"],
+        ["Overlooking light and moisture", "Original packaging, closure and light protection"],
+        ["Applying dry-powder shelf life to a solution", "Stability data for the exact formulation and diluent"],
+        ["Losing track of dates and temperatures", "Applicable dates and records of temperature changes"],
+        ["Borrowing a discard date from another vial", "Product-specific expiry and in-use period"],
+      ],
+    },
+    { type: "h2", text: "1. Choosing a temperature before checking the label" },
+    { type: "p", text: "Freeze-drying removes water and can improve stability. Some laboratory suppliers recommend frozen storage for longer periods, and their guidance depends on the material they supply. Check the product’s labelled temperature range and freezing instructions on arrival. If the label calls for refrigeration, check the actual temperature where the product sits.<sup>1,2</sup>" },
+    { type: "h2", text: "2. Exposing the container to light and moisture" },
+    { type: "p", text: "Some dry peptides absorb moisture from the air. Cold containers can also collect condensation when exposed to warm air. Follow the supplier’s handling instructions and keep the original packaging where it provides light protection or carries identifying information such as the lot number.<sup>1,2</sup>" },
+    { type: "h2", text: "3. Applying dry-powder shelf life to a solution" },
+    { type: "p", text: "Stability can change once a peptide is in solution. The sequence, concentration, diluent and container all matter. Look for data that apply to the precise formulation before assigning an in-use period. Repeated freeze–thaw cycles can degrade some solutions, so use the storage conditions specified for that material.<sup>1,2</sup>" },
+    { type: "h2", text: "4. Losing track of dates and temperature changes" },
+    { type: "p", text: "Keep the lot number, labelled expiry and storage conditions with the product. When the instructions specify a window after opening or preparation, record the applicable date and discard deadline. If the product was exposed to unexpected warming or freezing, tell the supplier or pharmacist what happened so they can assess it." },
+    { type: "h2", text: "5. Borrowing a discard date from another vial" },
+    { type: "p", text: "The discard period for a multidose diluent and the in-use period for a prepared medicine answer different questions. CDC guidance on dating multidose vials is written for healthcare settings. The Pregnyl and bacteriostatic water labels illustrate how instructions apply to specific presentations. For a prescribed injectable, follow the instructions supplied with that medicine and check any uncertainty with a pharmacist.<sup>3,4,5</sup>" },
+    { type: "h2", text: "What to check before use" },
+    { type: "p", text: "Check the label, the applicable dates and the storage history. If those details are missing, ask the supplier or pharmacist before using the product." },
+  ],
+  citations: [
+    { id: "1", label: "GenScript. Peptide Storage and Handling Guidelines", url: "https://www.genscript.com/peptide_storage_and_handling.html" },
+    { id: "2", label: "Bachem. Handling and Storage Guidelines for Peptides", url: "https://www.bachem.com/knowledge-center/handling-and-storage-guidelines-for-peptides/" },
+    { id: "3", label: "CDC. Preventing Unsafe Injection Practices", url: "https://www.cdc.gov/injection-safety/hcp/clinical-safety/index.html" },
+    { id: "4", label: "DailyMed. Pregnyl prescribing information", url: "https://dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=f803acfc-06ea-4841-be9e-10d49fa5caec&type=display" },
+    { id: "5", label: "DailyMed. Bacteriostatic Water for Injection, USP label", url: "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=99b0ef9b-600a-40dc-e053-2a95a90aa07e" },
+  ],
+  faqs: [],
+  cta: "none",
+  related: ["peptide-vial-shelf-life-storage"],
+};
