@@ -42,6 +42,15 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://www.peptide-south-africa.com/blog" />
   </url>
   <url>
+    <loc>https://www.peptide-south-africa.com/testing</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+    <xhtml:link rel="alternate" hreflang="en-ZA" href="https://www.peptide-south-africa.com/testing" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://www.peptide-south-africa.com/testing" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://www.peptide-south-africa.com/testing" />
+  </url>
+  <url>
     <loc>https://www.peptide-south-africa.com/editorial-policy</loc>
     <lastmod>2026-08-31</lastmod>
     <changefreq>monthly</changefreq>
@@ -433,7 +442,7 @@
   </url>
   <url>
     <loc>https://www.peptide-south-africa.com/blog/how-to-spot-a-legit-peptide-supplier</loc>
-    <lastmod>2026-08-15</lastmod>
+    <lastmod>2026-12-05</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
     <xhtml:link rel="alternate" hreflang="en-ZA" href="https://www.peptide-south-africa.com/blog/how-to-spot-a-legit-peptide-supplier" />
