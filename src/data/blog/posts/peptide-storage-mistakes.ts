@@ -36,6 +36,7 @@ export const post: BlogPost = {
     { type: "p", text: "Keep the lot number, labelled expiry and storage conditions with the product. When the instructions specify a window after opening or preparation, record the applicable date and discard deadline. If the product was exposed to unexpected warming or freezing, tell the supplier or pharmacist what happened so they can assess it." },
     { type: "h2", text: "5. Borrowing a discard date from another vial" },
     { type: "p", text: "The discard period for a multidose diluent and the in-use period for a prepared medicine answer different questions. CDC guidance on dating multidose vials is written for healthcare settings. The Pregnyl and bacteriostatic water labels illustrate how instructions apply to specific presentations. For a prescribed injectable, follow the instructions supplied with that medicine and check any uncertainty with a pharmacist.<sup>3,4,5</sup>" },
+    { type: "p", text: 'For the evidence behind product-specific discard dates, read our <a href="/blog/peptide-vial-shelf-life-storage">guide to peptide vial shelf life and the 28-day rule</a>.' },
     { type: "h2", text: "What to check before use" },
     { type: "p", text: "Check the label, the applicable dates and the storage history. If those details are missing, ask the supplier or pharmacist before using the product." },
   ],
