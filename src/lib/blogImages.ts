@@ -16,8 +16,10 @@ import bloodTestsWomenImage from "@/assets/blog/glp-1-blood-tests-women-1200x675
 import bloodTestsMenImage from "@/assets/blog/glp-1-blood-tests-men-1200x675.webp";
 import safetyReportingImage from "@/assets/blog/glp-1-safety-reporting-1200x675.webp";
 import surgeryPlanImage from "@/assets/blog/glp-1-surgery-south-africa-1200x675.webp";
+import peptideStorageImage from "@/assets/blog/peptide-storage-mistakes-1200x675.jpg";
 
 const imagesBySlug: Record<string, string> = {
+  "peptide-storage-mistakes": peptideStorageImage,
   "selank-peptide-research-south-africa": selankImage,
   "semax-peptide-research-south-africa": semaxImage,
   "epithalon-peptide-research-south-africa": epitalonImage,
