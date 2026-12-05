@@ -2,7 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
-import { MessageSquareQuote, HelpCircle, Database, ExternalLink, Search, FlaskConical, Users, Activity } from "lucide-react";
+import { MessageSquareQuote, HelpCircle, Database, ExternalLink, Search, FlaskConical, Users, Activity, Package } from "lucide-react";
 
 interface LogRow {
   id: string;
@@ -13,13 +13,13 @@ interface LogRow {
 }
 
 export default function AdminIndexPage() {
-  const { user, isAdmin, loading } = useAuth();
+  const { user, isAdmin, loading, roleLoading } = useAuth();
   const navigate = useNavigate();
   const [logs, setLogs] = useState<LogRow[]>([]);
   const [hasNocoConfig, setHasNocoConfig] = useState<boolean | null>(null);
 
   useEffect(() => {
-    if (loading) return;
+    if (loading || roleLoading) return;
     if (!user) { navigate("/auth"); return; }
     if (!isAdmin) { navigate("/"); return; }
     supabase
@@ -33,9 +33,10 @@ export default function AdminIndexPage() {
         // If any non-skipped log exists, treat as configured
         setHasNocoConfig((data ?? []).some((l) => l.status !== "skipped_not_configured"));
       });
-  }, [user, isAdmin, loading]);
+  }, [user, isAdmin, loading, roleLoading]);
 
   const cards = [
+    { to: "/admin/order-tracking", icon: Package, title: "Order tracking", desc: "Add The Courier Guy waybills to paid orders." },
     { to: "/admin/customers", icon: Users, title: "Customers (CRM)", desc: "Enriched lifetime records, segments, tags, timeline, manual credits." },
     { to: "/admin/lifecycle", icon: Activity, title: "Lifecycle Analytics", desc: "Storefront, consent, order, portal, tracker and repeat-purchase signals." },
     { to: "/admin/batches", icon: FlaskConical, title: "Lab Batches & COAs", desc: "Publish HPLC-tested batches and upload Janoshik COA PDFs." },

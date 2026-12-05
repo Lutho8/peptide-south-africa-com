@@ -92,7 +92,8 @@ export default function ShippingPolicyPage() {
             <section>
               <h2 className="font-display text-lg font-semibold text-foreground">4. Tracking &amp; Delivery Responsibility</h2>
               <p className="mt-3">
-                Once shipped, you receive an email with a carrier tracking link. Peptide South Africa's responsibility ends when the package is
+                Open your secure order link or your account to see The Courier Guy waybill once it is added to your order.
+                Use the waybill on the courier’s tracking page for shipment updates. Peptide South Africa's responsibility ends when the package is
                 handed to the carrier. For lost, delayed, or marked-as-delivered-but-not-received packages, please open a claim with the
                 carrier directly; we will supply shipment details on request.
               </p>

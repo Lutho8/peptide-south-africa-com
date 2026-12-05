@@ -7,6 +7,7 @@ interface AuthCtx {
   user: User | null;
   loading: boolean;
   isAdmin: boolean;
+  roleLoading: boolean;
   hasFirstOrder: boolean | null;
   refreshOrders: () => Promise<void>;
   signOut: () => Promise<void>;
@@ -18,7 +19,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [adminRole, setAdminRole] = useState<{ userId: string; allowed: boolean } | null>(null);
+  const isAdmin = Boolean(user && adminRole?.userId === user.id && adminRole.allowed);
+  const roleLoading = Boolean(user && adminRole?.userId !== user.id);
   const [hasFirstOrder, setHasFirstOrder] = useState<boolean | null>(null);
 
   const cacheKey = (uid: string) => `psa_has_first_order_${uid}`;
@@ -26,7 +29,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const checkRoleAndOrders = async (uid: string | undefined) => {
     if (!uid) {
       startTransition(() => {
-        setIsAdmin(false);
+        setAdminRole(null);
         setHasFirstOrder(null);
       });
       return;
@@ -43,7 +46,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setTimeout(async () => {
       const { data: roleData } = await supabase
         .from("user_roles").select("role").eq("user_id", uid).eq("role", "admin").maybeSingle();
-      startTransition(() => setIsAdmin(!!roleData));
+      startTransition(() => setAdminRole({ userId: uid, allowed: Boolean(roleData) }));
 
       // Only query orders once per user; cached answer is reused across auth events.
       const cached = typeof window !== "undefined" ? window.localStorage.getItem(cacheKey(uid)) : null;
@@ -109,7 +112,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <Ctx.Provider value={{ session, user, loading, isAdmin, hasFirstOrder, refreshOrders, signOut }}>
+    <Ctx.Provider value={{ session, user, loading, isAdmin, roleLoading, hasFirstOrder, refreshOrders, signOut }}>
       {children}
     </Ctx.Provider>
   );

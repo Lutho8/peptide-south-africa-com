@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { CheckCircle, Loader2, XCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import CourierShipmentTracking from "@/components/CourierShipmentTracking";
 import PaymentProofUpload from "@/components/PaymentProofUpload";
 import SEO from "@/components/SEO";
 import { COPY } from "@/lib/copy";
@@ -24,6 +25,9 @@ export default function OrderStatusPage() {
   const [order, setOrder] = useState<OrderRow | null>(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
+  const [shipment, setShipment] = useState<{ orderId: string; waybill?: string; shipmentUnavailable?: boolean } | null>(null);
+  const [refreshShipment, setRefreshShipment] = useState(0);
+  const paidOrderId = id && order?.id === id && order.status === "paid" ? id : null;
 
   useEffect(() => {
     if (!id) return;
@@ -67,6 +71,36 @@ export default function OrderStatusPage() {
     };
   }, [id]);
 
+  useEffect(() => {
+    if (!paidOrderId) return;
+    const controller = new AbortController();
+    const load = async () => {
+      try {
+        const { data } = await supabase.auth.getSession();
+        if (!data.session || controller.signal.aborted) return;
+        const response = await fetch("/api/guest-order-status", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session.access_token}` },
+          body: JSON.stringify({ orderId: paidOrderId }),
+          signal: controller.signal,
+          referrerPolicy: "no-referrer",
+        });
+        if (!response.ok) throw new Error("Shipment tracking unavailable");
+        const result = await response.json();
+        if (!controller.signal.aborted) setShipment({
+          orderId: paidOrderId,
+          waybill: result.waybill,
+          shipmentUnavailable: result.shipmentUnavailable,
+        });
+      } catch {
+        if (!controller.signal.aborted) setShipment({ orderId: paidOrderId, shipmentUnavailable: true });
+      }
+    };
+    void load();
+    return () => controller.abort();
+  }, [paidOrderId, refreshShipment]);
+
+  const tracking = shipment?.orderId === paidOrderId ? shipment : null;
   const status: OrderStatus = order?.status ?? "pending";
   const isPaid = status === "paid";
   const isCancelled = status === "cancelled" || status === "failed";
@@ -129,6 +163,16 @@ export default function OrderStatusPage() {
                 {formatMoney(Number(order.total), order.currency)}
               </span>
             </div>
+            {paidOrderId && (
+              <>
+                <CourierShipmentTracking key={tracking?.waybill} waybill={tracking?.waybill} unavailable={tracking?.shipmentUnavailable} />
+                {!tracking?.waybill && (
+                  <button type="button" className="mt-2 min-h-11 text-sm text-primary underline" onClick={() => setRefreshShipment((count) => count + 1)}>
+                    Check for tracking
+                  </button>
+                )}
+              </>
+            )}
             {isPending && order.payment_provider === "eft_capitec" && <PaymentProofUpload key={order.id} orderId={order.id} />}
             {isPending && (
               <p className="mt-3 text-xs text-muted-foreground">
