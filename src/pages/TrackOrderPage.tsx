@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import CourierShipmentTracking from "@/components/CourierShipmentTracking";
 import PaymentProofUpload from "@/components/PaymentProofUpload";
 import SEO from "@/components/SEO";
 import { formatZAR } from "@/lib/price";
 
-type Result = { status: string; total: number; currency: string };
+type Result = { status: string; total: number; currency: string; waybill?: string | null; shipmentUnavailable?: boolean };
 
 const paymentLabels: Record<string, string> = {
   pending: "Awaiting bank confirmation",
@@ -26,7 +27,7 @@ function OrderTracking({ token }: { token: string }) {
   const [checking, setChecking] = useState(false);
 
   useEffect(() => {
-    if (!token) setMessage("Open the secure link in your EFT instructions email to check your payment status.");
+    if (!token) setMessage("Open the secure link in your EFT instructions email to check your order.");
     setChecking(Boolean(token));
     if (!token) return;
 
@@ -80,7 +81,7 @@ function OrderTracking({ token }: { token: string }) {
 
   return (
     <>
-      <SEO title="Track your order" description="Check your payment status" path="/track-order" noindex />
+      <SEO title="Track your order" description="Check your payment and shipment tracking" path="/track-order" noindex />
       <div className="container py-8 sm:py-20">
         <div className="mx-auto max-w-md rounded-2xl border bg-card p-5 sm:p-7">
           <h1 className="font-display text-3xl font-bold">Track your order</h1>
@@ -92,10 +93,11 @@ function OrderTracking({ token }: { token: string }) {
                 <p>Payment status <strong>{paymentLabels[result.status] ?? "Contact support for an update"}</strong></p>
                 <p>Total <strong>{formatZAR(Number(result.total))}</strong></p>
                 {result.status === "pending" && <p className="text-muted-foreground">Already paid? Please don’t pay again. This page checks automatically when you return and while it’s open. We’ll email you once we’ve matched the deposit to your order.</p>}
-                {result.status === "paid" && <p className="text-muted-foreground">Look for the separate shipping email with your courier tracking link once your parcel is dispatched.</p>}
               </div>
             )}
           </div>
+          {!token && <Link className="mt-3 inline-flex min-h-11 items-center text-sm text-primary underline" to="/account">View orders in your account</Link>}
+          {result?.status === "paid" && <CourierShipmentTracking key={result.waybill} waybill={result.waybill} unavailable={result.shipmentUnavailable} />}
           {token && result?.status === "pending" && <PaymentProofUpload key={token} token={token} />}
           {token && (
             <button type="button" disabled={checking} className="mt-4 min-h-11 w-full rounded-lg sm:w-auto border px-4 py-2 text-sm font-semibold disabled:opacity-60" onClick={() => setRefreshCount((count) => count + 1)}>
