@@ -7,8 +7,27 @@ import { getBlogImage } from "@/lib/blogImages";
 
 const SITE = "https://www.peptide-south-africa.com";
 
+const topics = [
+  { id: "storage", title: "Storage & handling", categories: ["Storage & handling"] },
+  { id: "evidence", title: "Clinical evidence & bloodwork", categories: ["Clinical Research", "Bloodwork"] },
+  { id: "regulation", title: "South African regulation", categories: ["South African Regulation"] },
+  { id: "sourcing", title: "Sourcing & comparisons", categories: ["Sourcing", "Comparison Guide"] },
+  { id: "guides", title: "Guides, tools & community", categories: ["Guides", "Protocols", "Tools", "Community"] },
+];
+
 export default function BlogIndexPage() {
   const sorted = [...posts].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+  const groups = topics.map((topic) => ({
+    ...topic,
+    articles: sorted.filter((post) => topic.categories.includes(post.category)),
+  }));
+  const otherArticles = sorted.filter((post) =>
+    !topics.some((topic) => topic.categories.includes(post.category)),
+  );
+  const visibleGroups = [
+    ...groups,
+    { id: "other", title: "Other articles", articles: otherArticles },
+  ].filter((group) => group.articles.length > 0);
   const imageUrl = new URL(getBlogImage("Clinical Research"), SITE).href;
   return (
     <>
@@ -54,20 +73,37 @@ export default function BlogIndexPage() {
             <span className="text-foreground">Blog</span>
           </nav>
           <h1 className="mb-4 font-display text-4xl font-bold text-foreground md:text-5xl">
-            Peptide research, decoded.
+            Peptide research blog
           </h1>
           <p className="max-w-2xl text-lg text-muted-foreground">
-            Educational deep-dives on protocols, bloodwork, dosing math and the Cape Town peptide
-            community. Every post is research-cited and written for honest, GP-led practice.
+            Browse peptide storage, clinical evidence and South African regulation.
           </p>
           <PreferredSourcesButton compact className="mt-7 max-w-3xl" />
         </div>
       </section>
 
       <section className="container px-4 py-12">
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {sorted.map((p) => (
-            <BlogCard key={p.slug} post={p} />
+        <nav aria-label="Browse blog topics" className="mb-10">
+          <ul className="flex flex-wrap gap-2">
+            {visibleGroups.map(({ id, title }) => (
+              <li key={id}>
+                <a href={`#${id}`} className="inline-flex min-h-11 items-center rounded-full border border-border px-4 text-sm font-medium text-foreground hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
+                  {title}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="space-y-12">
+          {visibleGroups.map(({ id, title, articles }) => (
+            <section key={id} aria-labelledby={id}>
+              <h2 id={id} className="mb-5 scroll-mt-24 font-display text-2xl font-bold text-foreground md:text-3xl">
+                {title}
+              </h2>
+              <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                {articles.map((post) => <BlogCard key={post.slug} post={post} />)}
+              </div>
+            </section>
           ))}
         </div>
       </section>

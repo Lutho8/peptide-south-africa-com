@@ -7,7 +7,7 @@ export const post: BlogPost = {
   metaDescription: "There is no universal 28-day degradation clock for reconstituted peptides. Learn why stability limits depend on the exact molecule, formulation, diluent and test data.",
   keyword: "peptide 28 day rule",
   publishedAt: "2026-08-06",
-  updatedAt: "2026-08-15",
+  updatedAt: "2026-12-05",
   readingMinutes: 6,
   category: "Storage & handling",
   hero: {
@@ -16,6 +16,7 @@ export const post: BlogPost = {
   },
   body: [
     { type: "p", text: "The claim that a peptide automatically degrades 28 days after reconstitution is repeated so often that it sounds like a scientific rule. It is not. Without data for the exact molecule, formulation, concentration, diluent, container and storage conditions, 28 days is an assumption — not a measured degradation point." },
+    { type: "p", text: 'For the everyday checks that help protect the storage history of a vial, see <a href="/blog/peptide-storage-mistakes">five peptide storage mistakes to avoid</a>.' },
     { type: "h2", text: "Where the 28-day number actually appears" },
     { type: "p", text: "Twenty-eight-day in-use periods appear prominently in insulin guidance and official insulin product labelling. For example, the U.S. prescribing information for Humalog permits an opened vial to be kept refrigerated or at room temperature below its stated limit for up to 28 days. That instruction belongs to that named insulin product and presentation; it is not a universal peptide rule." },
     { type: "callout", title: "A label period is not a law of chemistry", text: "A manufacturer-supported in-use period applies to the product, formulation, container and conditions studied. Copying the same number onto a different compound does not create supporting stability data." },
