@@ -178,7 +178,8 @@ export default function TestingPage() {
               The report, the result and the label—in one place.
             </h1>
             <p className="mx-auto mt-4 max-w-2xl text-sm text-muted-foreground sm:text-base">
-              Review the exact tests reported for each published sample or lot, open the independent lab source, and create a vial label whose QR returns to that same record.
+              Review the tests reported for each published sample or lot and open the original lab source.
+              The <Link to="/blog/how-to-spot-a-legit-peptide-supplier" className="font-medium text-primary underline underline-offset-2">COA reading guide</Link> explains which fields to check.
             </p>
             {isAdmin && (
               <Link to="/admin/batches" className="mt-6 inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:opacity-90">

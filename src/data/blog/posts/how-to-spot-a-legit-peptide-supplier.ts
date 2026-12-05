@@ -7,12 +7,12 @@ export const post: BlogPost = {
   metaDescription: "Use this five-point checklist to assess peptide documentation: batch-specific COAs, HPLC purity, mass-spectrometry identity, lot matching, sterility and endotoxin tests.",
   keyword: "how to spot a legit peptide supplier",
   publishedAt: "2026-08-15",
-  updatedAt: "2026-08-15",
-  readingMinutes: 5,
+  updatedAt: "2026-12-05",
+  readingMinutes: 6,
   category: "Sourcing",
   hero: {
     eyebrow: "Quality checklist",
-    summary: "Save this: a polished vial proves nothing. The evidence must identify the molecule, trace the exact batch and separate chemical purity from microbiological quality.",
+    summary: "To read a peptide certificate of analysis, check the original lab report, compare the sample and lot identifiers, and read each result in the context of the test used.",
   },
   body: [
     { type: "p", text: "A professional website, a clean label and a high purity claim are not enough to establish what is inside a vial. The quickest way to screen a peptide supplier is to follow the documentation from the physical vial back to the exact analytical results for that batch." },
@@ -24,6 +24,9 @@ export const post: BlogPost = {
     { type: "p", text: "Read the methods and results rather than trusting a large headline percentage. The report should name the sample, state the lot, show the test date and identify the laboratory. Purity and identity testing do not, by themselves, prove dose accuracy, sterility, lawful supply or suitability for human use." },
     { type: "h2", text: "3. Match the batch number" },
     { type: "p", text: "The lot printed on the vial should match the lot on the COA and any associated invoice or batch record. If the identifiers differ, the analytical result is not traceable to that vial. A QR code is convenient, but the underlying report and matching lot number are what matter." },
+    { type: "h3", text: "A worked example from the PSA archive" },
+    { type: "p", text: 'In the <a href="/testing?lot=83567">PSA archive entry for Janoshik task 83567</a>, the sample is listed as MOTS-C 10 mg and the client as Zztai Peptide Ltd. The report is dated 21 October 2025 and lists 11.42 mg content and 99.098% purity. It lists the batch as “Unknown”.' },
+    { type: "p", text: "The document records measurements for the submitted sample. The unknown batch field prevents you from connecting those results to a specific PSA lot. When checking another report, compare the product and presentation as well as the lot, then open the original lab source from the archive entry." },
     { type: "h2", text: "4. Separate chemistry from microbiology" },
     { type: "p", text: "For any product represented as sterile or parenteral, look for separate sterility and bacterial-endotoxin results for the same batch. HPLC and mass spectrometry cannot establish either. Sterility testing checks for viable microbial contamination; bacterial-endotoxin testing addresses pyrogens that can cause serious febrile reactions." },
     {
