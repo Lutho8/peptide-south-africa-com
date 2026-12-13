@@ -15,6 +15,8 @@ const completeForm: CheckoutForm = {
   address1: "1 Laboratory Road",
   city: "Cape Town",
   region: "Western Cape",
+  phone: "0821234567",
+  suburb: "Woodstock",
   postalCode: "8001",
   researchPurchaseAcknowledged: true,
   marketingConsent: false,

@@ -27,6 +27,7 @@ import {
 
 const errCopy: Record<string, string> = {
   err_name_chars: "Please enter a valid name",
+  err_mobile: "Enter a South African cellphone number, e.g. 082 123 4567",
   err_email: "Enter a valid email",
   err_address_short: "Enter your street address",
   err_required: "Required",
@@ -190,6 +191,13 @@ export default function CheckoutPage() {
                     </label>
                     {errors.email && <p role="alert" className="mt-1 text-xs text-destructive">{errText(errors.email)}</p>}
                   </div>
+                  <div>
+                    <label className="block space-y-1 text-sm font-medium"><span>Cellphone number</span>
+                      <input required type="tel" autoComplete="tel" value={form.phone} onChange={(e) => setField("phone", e.target.value)}
+                        aria-invalid={!!errors.phone} className={inputCls} />
+                    </label>
+                    {errors.phone && <p role="alert" className="mt-1 text-xs text-destructive">{errText(errors.phone)}</p>}
+                  </div>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="block space-y-1 text-sm font-medium"><span>First name</span>
@@ -214,10 +222,17 @@ export default function CheckoutPage() {
                 <div className="mt-4 flex flex-col gap-3">
                   <div>
                     <label className="block space-y-1 text-sm font-medium"><span>Street address</span>
-                      <input required autoComplete="street-address" value={form.address1} onChange={(e) => setField("address1", e.target.value)}
+                      <input required placeholder="Street number and name, unit if applicable" autoComplete="street-address" value={form.address1} onChange={(e) => setField("address1", e.target.value)}
                         aria-invalid={!!errors.address1} className={inputCls} />
                     </label>
                     {errors.address1 && <p role="alert" className="mt-1 text-xs text-destructive">{errText(errors.address1)}</p>}
+                  </div>
+                  <div>
+                    <label className="block space-y-1 text-sm font-medium"><span>Suburb or locality</span>
+                      <input required type="text" autoComplete="address-level3" value={form.suburb} onChange={(e) => setField("suburb", e.target.value)}
+                        aria-invalid={!!errors.suburb} className={inputCls} />
+                    </label>
+                    {errors.suburb && <p role="alert" className="mt-1 text-xs text-destructive">{errText(errors.suburb)}</p>}
                   </div>
                   <div className="grid gap-3 min-[400px]:grid-cols-2">
                     <div>
