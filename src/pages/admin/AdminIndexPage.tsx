@@ -36,6 +36,7 @@ export default function AdminIndexPage() {
   }, [user, isAdmin, loading, roleLoading]);
 
   const cards = [
+    { to: "/admin/sales", icon: Activity, title: "Sales dashboard", desc: "Paid sales, costs, lifetime value and top customers." },
     { to: "/admin/order-tracking", icon: Package, title: "Order tracking", desc: "Add The Courier Guy waybills to paid orders." },
     { to: "/admin/customers", icon: Users, title: "Customers (CRM)", desc: "Enriched lifetime records, segments, tags, timeline, manual credits." },
     { to: "/admin/lifecycle", icon: Activity, title: "Lifecycle Analytics", desc: "Storefront, consent, order, portal, tracker and repeat-purchase signals." },

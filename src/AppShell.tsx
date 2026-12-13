@@ -67,6 +67,7 @@ const AdminTestimonialsPage = lazy(() => import("@/pages/admin/AdminTestimonials
 const AdminFAQsPage = lazy(() => import("@/pages/admin/AdminFAQsPage"));
 const AdminSEOReindexPage = lazy(() => import("@/pages/admin/AdminSEOReindexPage"));
 const AdminBatchesPage = lazy(() => import("@/pages/admin/AdminBatchesPage"));
+const AdminSalesPage = lazy(() => import("@/pages/admin/AdminSalesPage"));
 const AdminOrderTrackingPage = lazy(() => import("@/pages/admin/AdminOrderTrackingPage"));
 const AdminCustomersPage = lazy(() => import("@/pages/admin/AdminCustomersPage"));
 const AdminLifecyclePage = lazy(() => import("@/pages/admin/AdminLifecyclePage"));
@@ -149,6 +150,7 @@ export default function AppShell() {
                 <Route path="/admin/faqs" element={<AdminFAQsPage />} />
                 <Route path="/admin/seo-reindex" element={<AdminSEOReindexPage />} />
                 <Route path="/admin/batches" element={<AdminBatchesPage />} />
+                <Route path="/admin/sales" element={<AdminSalesPage />} />
                 <Route path="/admin/order-tracking" element={<AdminOrderTrackingPage />} />
                 <Route path="/admin/customers" element={<AdminCustomersPage />} />
                 <Route path="/admin/lifecycle" element={<AdminLifecyclePage />} />
