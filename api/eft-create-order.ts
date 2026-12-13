@@ -126,6 +126,7 @@ export default async function handler(request: Request): Promise<Response> {
       user_id: userId,
       customer_name: [body.firstName, body.lastName].filter(v => typeof v === 'string').join(' ').trim().slice(0,160),
       customer_email: email,
+      customer_phone: delivery.phone,
       shipping_address: delivery,
       order_items: body.selections.map(selection => selection.kind === 'item'
         ? { kind: 'item', slug: selection.slug, sku: liveListing(selection.slug)?.sku, name: liveListing(selection.slug)?.name ?? selection.slug, variantLabel: selection.variantLabel ?? null, quantity: selection.quantity, unit_price: variantPrice(selection.slug, selection.variantLabel), is_accessory: selection.slug === BAC_SLUG }

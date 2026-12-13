@@ -1,3 +1,4 @@
+import { normalizeMobile } from "../../api/_shared/mobile";
 import { z } from "zod";
 import { CHECKOUT_POLICY_VERSION } from "../../supabase/functions/_shared/checkout-consent";
 
@@ -19,6 +20,8 @@ export type CheckoutForm = {
   firstName: string;
   lastName: string;
   email: string;
+  phone: string;
+  suburb: string;
   address1: string;
   city: string;
   region: string;
@@ -34,6 +37,8 @@ export const saSchema = z.object({
   firstName: z.string().trim().regex(NAME_RE, "err_name_chars"),
   lastName: z.string().trim().regex(NAME_RE, "err_name_chars"),
   email: z.string().trim().email("err_email").max(120, "err_email"),
+  phone: z.string().refine((value) => !!normalizeMobile(value), "err_mobile"),
+  suburb: z.string().trim().min(1, "err_required").max(80, "err_required"),
   address1: z.string().trim().min(3, "err_address_short").max(120, "err_address_short"),
   city: z.string().trim().min(2, "err_required").max(80, "err_required"),
   postalCode: z.string().trim().regex(/^\d{4}$/, "err_postal_sa"),

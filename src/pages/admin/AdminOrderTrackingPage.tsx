@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link, Navigate } from "react-router-dom";
 import SEO from "@/components/SEO";
 import { Button } from "@/components/ui/button";
@@ -14,6 +15,25 @@ export default function AdminOrderTrackingPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState("");
+
+  const queue = useQuery({
+    queryKey: ["pending-picks", user?.id],
+    enabled: !!user && isAdmin && !roleLoading,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("orders")
+        .select("public_ref, paid_at, shipments!shipments_web_order_id_fkey!inner(status, tracking_number)")
+        .eq("status", "paid")
+        .eq("shipments.status", "pending_pick")
+        .is("shipments.tracking_number", null)
+        .order("paid_at", { ascending: true, nullsFirst: false })
+        .order("created_at", { ascending: true })
+        .order("id", { ascending: true })
+        .limit(25)
+        .returns<{ public_ref: string }[]>();
+      if (error) throw error;
+      return data;
+    },
+  });
 
   if (loading || roleLoading) return <p className="container py-12" role="status">Checking access…</p>;
   if (!user) return <Navigate to="/auth" replace />;
@@ -41,6 +61,7 @@ export default function AdminOrderTrackingPage() {
       setSaved(`Waybill ${result.waybill} is available to the customer on order ${result.orderReference}.`);
       setOrderReference("");
       setWaybill("");
+      void queue.refetch();
     } catch {
       setError("The waybill could not be saved. Check your sign-in and try again.");
     } finally {
@@ -55,6 +76,21 @@ export default function AdminOrderTrackingPage() {
         <Link to="/admin" className="text-sm text-primary underline">Back to admin</Link>
         <h1 className="mt-4 font-display text-3xl font-bold">Order tracking</h1>
         <p className="mt-2 text-muted-foreground">After handing the parcel to The Courier Guy, enter the waybill printed on its label. Locker collection PINs come from the courier and should stay private.</p>
+        <section className="mt-6">
+          <h2 className="font-semibold">Awaiting picking · oldest payment first</h2>
+          {queue.isLoading && <p role="status">Loading orders…</p>}
+          {queue.isError && <p role="alert">Could not load the picking queue.</p>}
+          {queue.data?.length === 0 && <p>No paid orders awaiting picking.</p>}
+          <ol className="list-inside list-decimal">
+            {queue.data?.map(order => (
+              <li key={order.public_ref}>
+                <button type="button" className="py-1 text-primary underline" onClick={() => setOrderReference(order.public_ref)}>
+                  {order.public_ref}
+                </button>
+              </li>
+            ))}
+          </ol>
+        </section>
         <form className="mt-6 space-y-4 rounded-xl border bg-card p-5" onSubmit={save}>
           <div className="space-y-2">
             <Label htmlFor="order-reference">PSA order or EFT reference</Label>

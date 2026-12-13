@@ -142,7 +142,7 @@ for (const [name,viewport] of [['desktop',{width:1440,height:1000}],['mobile',{w
    await expect(cookieBanner).toBeVisible();
    for (const [label,value] of Object.entries({
      'Email address':'checkout-fixture@example.invalid','First name':'Test','Last name':'Customer',
-     'Street address':'1 Fixture Street','City':'Cape Town','Postal code':'8001',
+     'Cellphone number':'0821234567','Suburb or locality':'Woodstock','Street address':'1 Fixture Street','City':'Cape Town','Postal code':'8001',
    })) {
      await page.getByLabel(label,{exact:true}).fill(value);
    }

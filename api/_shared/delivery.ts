@@ -1,3 +1,5 @@
+import { normalizeMobile } from "./mobile.js";
+
 const provinces = ['Eastern Cape','Free State','Gauteng','KwaZulu-Natal','Limpopo','Mpumalanga','Northern Cape','North West','Western Cape'];
 export function validateDelivery(value: unknown) {
   if (!value || typeof value !== 'object') throw new Error('Please enter your delivery address.');
@@ -11,5 +13,8 @@ export function validateDelivery(value: unknown) {
   const province = provinces.find(p=>p.toLowerCase() === text('province',2,80).toLowerCase());
   const postal_code = text('postal_code',4,4);
   if (!province || !/^\d{4}$/.test(postal_code)) throw new Error('Please select a South African province and a four-digit postal code.');
-  return { address_line_1, city, province, postal_code, country: 'ZA' };
+  const phone = normalizeMobile(input.phone);
+  if (!phone) throw new Error("Enter a South African cellphone number.");
+  const suburb = text("suburb", 1, 80);
+  return { phone, suburb, address_line_1, city, province, postal_code, country: 'ZA' };
 }
