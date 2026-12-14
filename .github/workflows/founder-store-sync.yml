@@ -1,0 +1,35 @@
+name: Founder store order sync
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/15 * * * *"
+permissions:
+  contents: read
+concurrency:
+  group: founder-store-order-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+      FOUNDER_STORE_SYNC_KEY: ${{ secrets.FOUNDER_STORE_SYNC_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Link the existing store project
+        run: |
+          mkdir -p .vercel
+          node --input-type=module -e 'import fs from "node:fs"; fs.writeFileSync(".vercel/project.json", JSON.stringify({orgId:process.env.VERCEL_ORG_ID,projectId:process.env.VERCEL_PROJECT_ID}));'
+      - name: Load store runtime configuration
+        run: npx --yes vercel@59.16.0 env pull "$RUNNER_TEMP/psa-store.env" --environment=production --token="$VERCEL_TOKEN" --yes
+      - name: Refresh private CRM orders
+        run: node scripts/psa-founder-sync.mjs "$RUNNER_TEMP/psa-store.env"
+      - name: Remove runtime configuration
+        if: always()
+        run: rm -f "$RUNNER_TEMP/psa-store.env"
