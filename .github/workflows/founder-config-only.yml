@@ -1,0 +1,60 @@
+name: Founder configuration only
+on:
+  push:
+    branches: [psa/founder-config-check-20261215]
+    paths: [.github/workflows/founder-config-only.yml]
+permissions: {}
+jobs:
+  check:
+    if: github.repository == 'Lutho8/peptide-south-africa-com' && github.ref == 'refs/heads/psa/founder-config-check-20261215'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install pinned Vercel CLI before loading credentials
+        working-directory: ${{ runner.temp }}
+        run: npm install --prefix ./founder-cli --no-audit --no-fund --ignore-scripts vercel@59.16.0
+      - name: Validate Vercel identity and production settings only
+        working-directory: ${{ runner.temp }}
+        env:
+          VERCEL_TOKEN: ${{ secrets.FOUNDER_VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+          VERCEL_TELEMETRY_DISABLED: "1"
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          fail() { echo "::error::$1" >&2; exit 1; }
+          [[ -n ${VERCEL_TOKEN:-} && $VERCEL_TOKEN != *[[:space:]]* ]] || fail 'Token missing or malformed'
+          [[ ${VERCEL_ORG_ID:-} == team_JzyUL68zQD7Lo7gKWPiWxar7 && ${VERCEL_PROJECT_ID:-} == prj_5BvjL0zY2hVAdlhpJ9DXYedY9MsQ ]] || fail 'Unexpected project or team'
+          dir="${RUNNER_TEMP:?}/founder-check"
+          mkdir "$dir"
+          trap 'rm -rf -- "$dir"' EXIT
+          cd "$dir"
+          vc() { "$RUNNER_TEMP/founder-cli/node_modules/.bin/vercel" "$@" --token="$VERCEL_TOKEN" >/dev/null 2>&1; }
+          vc whoami || fail 'Vercel identity check failed'
+          echo 'Vercel identity verified'
+          mkdir .vercel
+          node -e 'require("node:fs").writeFileSync(".vercel/project.json",JSON.stringify({orgId:process.env.VERCEL_ORG_ID,projectId:process.env.VERCEL_PROJECT_ID}))'
+          vc env pull "$dir/store.env" --environment=production --yes || fail 'Production configuration pull failed'
+          unset VERCEL_TOKEN
+          node 2>/dev/null <<'JS' || fail 'Missing or invalid production URL or service key'
+          const e=require('node:util').parseEnv(require('node:fs').readFileSync('store.env','utf8'));
+          const u=new URL(e.SUPABASE_URL);
+          if(u.protocol!=='https:'||u.username||u.password) process.exit(1);
+          console.log('Production URL check passed');
+          if(!e.SUPABASE_SERVICE_ROLE_KEY?.trim()) {
+            console.log('Production service key absent or empty in CLI output');
+            process.exit(1);
+          }
+          JS
+          echo 'Production settings present. No database or CRM requests.'
+      - name: Confirm temporary settings removed
+        if: always()
+        shell: bash
+        run: |
+          rm -rf -- "${RUNNER_TEMP:?}/founder-check"
+          test ! -e "$RUNNER_TEMP/founder-check"
