@@ -1,89 +1,45 @@
-name: Founder configuration only
+name: Founder project configuration (metadata only)
 on:
   push:
     branches: [psa/founder-config-check-20261215]
     paths: [.github/workflows/founder-config-only.yml]
 permissions: {}
 jobs:
-  check:
+  verify:
     if: github.repository == 'Lutho8/peptide-south-africa-com' && github.ref == 'refs/heads/psa/founder-config-check-20261215'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 2
     steps:
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      - name: Install pinned Vercel CLI before loading credentials
-        working-directory: ${{ runner.temp }}
-        run: npm install --prefix ./founder-cli --no-audit --no-fund vercel@59.16.0
-      - name: Validate Vercel identity and production settings only
-        working-directory: ${{ runner.temp }}
+      - name: Verify PSA project and production variable metadata without requesting decrypted values
         env:
-          VERCEL_TOKEN: ${{ secrets.FOUNDER_VERCEL_TOKEN }}
-          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
-          VERCEL_TELEMETRY_DISABLED: "1"
+          KEY: ${{ secrets.FOUNDER_VERCEL_TOKEN }}
+          TEAM: ${{ vars.VERCEL_ORG_ID }}
+          PROJECT: ${{ vars.VERCEL_PROJECT_ID }}
         shell: bash
         run: |
-          set -euo pipefail
-          umask 077
-          fail() { echo "::error::$1" >&2; exit 1; }
-          [[ -n ${VERCEL_TOKEN:-} && $VERCEL_TOKEN != *[[:space:]]* ]] || fail 'Token missing or malformed'
-          [[ ${VERCEL_ORG_ID:-} == team_JzyUL68zQD7Lo7gKWPiWxar7 && ${VERCEL_PROJECT_ID:-} == prj_5BvjL0zY2hVAdlhpJ9DXYedY9MsQ ]] || fail 'Unexpected project or team'
-          dir="${RUNNER_TEMP:?}/founder-check"
-          mkdir "$dir"
-          trap 'rm -rf -- "$dir"' EXIT
-          cd "$dir"
-          vc() { "$RUNNER_TEMP/founder-cli/node_modules/.bin/vercel" "$@" --token="$VERCEL_TOKEN" >/dev/null 2>&1; }
-          if vc --version; then echo "Vercel CLI available"; else fail "CLI startup failed"; fi
-          if vc whoami; then echo 'Vercel identity verified'; else echo 'Account identity unavailable. Checking project permissions directly.'; fi
-          node --input-type=module 2>/dev/null <<'JS' || fail 'Project metadata request unavailable'
-          const {VERCEL_ORG_ID:team,VERCEL_PROJECT_ID:id,VERCEL_TOKEN:key}=process.env;
-          const get=async(path)=>{
-            const url=new URL(path,'https://api.vercel.com');
-            url.searchParams.set('teamId',team);
-            const r=await fetch(url,{headers:{Authorization:'Bearer '+key},redirect:'error',signal:AbortSignal.timeout(15000)});
-            console.log('Vercel project API HTTP',r.status);
-            return r.ok?await r.json():null;
-          };
-          const project=await get('/v9/projects/'+id);
-          if(project && (project.id!==id||project.name!=='peptide-south-africa-com'||project.accountId!==team))process.exit(1);
-          if(project) console.log('Vercel project identity verified');
-          const env=await get('/v10/projects/'+id+'/env?decrypt=false');
-          if(env?.envs)for(const name of ['SUPABASE_URL','SUPABASE_SERVICE_ROLE_KEY']){
-            const e=env.envs.find(e=>e.key===name && e.target?.includes('production'));
-            console.log('Production metadata',name,e?(e.type==='sensitive'||e.visibility==='secret'?'protected':'present'):'not listed');
+          node --input-type=module <<'JS'
+          const {KEY, TEAM, PROJECT} = process.env;
+          function stop(reason) { console.error('::error::'+reason); process.exit(1); }
+          if (!KEY || TEAM !== 'team_JzyUL68zQD7Lo7gKWPiWxar7' || PROJECT !== 'prj_5BvjL0zY2hVAdlhpJ9DXYedY9MsQ') stop('Missing token or incorrect project settings');
+          async function get(path) {
+            const url = new URL(path,'https://api.vercel.com');
+            url.searchParams.set('teamId',TEAM);
+            const res = await fetch(url,{headers:{Authorization:'Bearer '+KEY},redirect:'error',signal:AbortSignal.timeout(15000)});
+            if (!res.ok) stop('Vercel API HTTP '+res.status);
+            return res.json();
           }
+          try {
+            const p=await get('/v9/projects/'+PROJECT);
+            if (p.id!==PROJECT || p.accountId!==TEAM || p.name!=='peptide-south-africa-com') stop('Wrong project');
+            console.log('PSA project authentication verified');
+            const {envs}=await get('/v10/projects/'+PROJECT+'/env?decrypt=false');
+            for (const key of ['SUPABASE_URL','SUPABASE_SERVICE_ROLE_KEY']) {
+              const matches=envs.filter(e=>e.key===key && e.target?.includes('production') && !e.gitBranch);
+              if (matches.length!==1) stop('Missing or ambiguous production metadata for '+key);
+              const e=matches[0];
+              if (key==='SUPABASE_SERVICE_ROLE_KEY' && e.type!=='sensitive' && e.visibility!=='secret') stop('Service key protection not confirmed');
+              console.log('Verified production metadata for '+key);
+            }
+            console.log('Metadata only. No CLI pull, runtime value check, store query or CRM request.');
+          } catch { stop('Project metadata unavailable'); }
           JS
-          mkdir .vercel
-          node -e 'require("node:fs").writeFileSync(".vercel/project.json",JSON.stringify({orgId:process.env.VERCEL_ORG_ID,projectId:process.env.VERCEL_PROJECT_ID}))'
-          if ! "$RUNNER_TEMP/founder-cli/node_modules/.bin/vercel" env pull "$dir/store.env" --environment=production --yes --token="$VERCEL_TOKEN" >"$dir/cli.log" 2>&1; then
-            if grep -Eqi 'not valid|invalid token' "$dir/cli.log"; then fail 'CLI rejected token'; fi
-            if grep -Eqi 'permission|access|forbidden' "$dir/cli.log"; then fail 'CLI project access denied'; fi
-            if grep -Eqi 'cannot find|module_not_found' "$dir/cli.log"; then fail 'CLI installation error'; fi
-            node - "$dir/cli.log" <<'JS'
-            const log=require('node:fs').readFileSync(process.argv[2],'utf8');
-            const reasons=['not authorized','unauthorized','not authenticated','no existing credentials','user information','current user','user not found','user data','account','scope','team','project not found','could not retrieve project','not linked','invalid project','unrecognized','unknown','unexpected','deprecated','not supported','not allowed','not found','does not exist','invalid','path','failed to fetch','token','403','401','404','500','429','ENOENT','ERR_','TypeError','SyntaxError','timeout','missing','outside','denied','auth','sensitive','production','pulling','retrieving project','loading','flag','option','argument','linked','no such file','cannot','error'];
-            console.log('CLI diagnostic categories:',reasons.filter(k=>log.toLowerCase().includes(k.toLowerCase())).join(', '));
-          JS
-            fail 'Production configuration pull failed'
-          fi
-          echo 'Production configuration pull completed'
-          unset VERCEL_TOKEN
-          node 2>/dev/null <<'JS' || fail 'Missing or invalid production URL or service key'
-          const e=require('node:util').parseEnv(require('node:fs').readFileSync('store.env','utf8'));
-          const u=new URL(e.SUPABASE_URL);
-          if(u.protocol!=='https:'||u.username||u.password) process.exit(1);
-          console.log('Production URL check passed');
-          if(!e.SUPABASE_SERVICE_ROLE_KEY?.trim()) {
-            console.log('Production service key absent or empty in CLI output');
-            process.exit(1);
-          }
-          JS
-          echo 'Production settings present. No database or CRM requests.'
-      - name: Confirm temporary settings removed
-        if: always()
-        shell: bash
-        run: |
-          rm -rf -- "${RUNNER_TEMP:?}/founder-check"
-          test ! -e "$RUNNER_TEMP/founder-check"
