@@ -35,11 +35,34 @@ jobs:
           trap 'rm -rf -- "$dir"' EXIT
           cd "$dir"
           vc() { "$RUNNER_TEMP/founder-cli/node_modules/.bin/vercel" "$@" --token="$VERCEL_TOKEN" >/dev/null 2>&1; }
-          vc whoami || fail 'Vercel identity check failed'
-          echo 'Vercel identity verified'
+          if vc whoami; then echo 'Vercel identity verified'; else echo 'Account identity unavailable. Checking project permissions directly.'; fi
+          node --input-type=module 2>/dev/null <<'JS' || fail 'Project metadata request unavailable'
+          const {VERCEL_ORG_ID:team,VERCEL_PROJECT_ID:id,VERCEL_TOKEN:key}=process.env;
+          const get=async(path)=>{
+            const url=new URL(path,'https://api.vercel.com');
+            url.searchParams.set('teamId',team);
+            const r=await fetch(url,{headers:{Authorization:'Bearer '+key},redirect:'error',signal:AbortSignal.timeout(15000)});
+            console.log('Vercel project API HTTP',r.status);
+            return r.ok?await r.json():null;
+          };
+          const project=await get('/v9/projects/'+id);
+          if(project && (project.id!==id||project.name!=='peptide-south-africa-com'||project.accountId!==team))process.exit(1);
+          if(project) console.log('Vercel project identity verified');
+          const env=await get('/v10/projects/'+id+'/env?decrypt=false');
+          if(env?.envs)for(const name of ['SUPABASE_URL','SUPABASE_SERVICE_ROLE_KEY']){
+            const e=env.envs.find(e=>e.key===name && e.target?.includes('production'));
+            console.log('Production metadata',name,e?(e.type==='sensitive'||e.visibility==='secret'?'protected':'present'):'not listed');
+          }
+          JS
           mkdir .vercel
           node -e 'require("node:fs").writeFileSync(".vercel/project.json",JSON.stringify({orgId:process.env.VERCEL_ORG_ID,projectId:process.env.VERCEL_PROJECT_ID}))'
-          vc env pull "$dir/store.env" --environment=production --yes || fail 'Production configuration pull failed'
+          if ! "$RUNNER_TEMP/founder-cli/node_modules/.bin/vercel" env pull "$dir/store.env" --environment=production --yes --token="$VERCEL_TOKEN" >"$dir/cli.log" 2>&1; then
+            if grep -Eqi 'not valid|invalid token' "$dir/cli.log"; then fail 'CLI rejected token'; fi
+            if grep -Eqi 'permission|access|forbidden' "$dir/cli.log"; then fail 'CLI project access denied'; fi
+            if grep -Eqi 'cannot find|module_not_found' "$dir/cli.log"; then fail 'CLI installation error'; fi
+            fail 'Production configuration pull failed'
+          fi
+          echo 'Production configuration pull completed'
           unset VERCEL_TOKEN
           node 2>/dev/null <<'JS' || fail 'Missing or invalid production URL or service key'
           const e=require('node:util').parseEnv(require('node:fs').readFileSync('store.env','utf8'));
