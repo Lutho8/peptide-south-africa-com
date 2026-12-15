@@ -6,7 +6,6 @@ import { ChevronDown, Lock, Loader2, Landmark } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import SEO from "@/components/SEO";
 import Breadcrumbs from "@/components/Breadcrumbs";
-import { useToast } from "@/hooks/use-toast";
 import { cartBundleSavings } from "@/lib/bundlePricing";
 import { currentOffer, trackCheckoutEntry, trackEvent } from "@/lib/analytics";
 import { validateCheckout, type CheckoutForm, type CheckoutErrors, SA_PROVINCES } from "@/lib/checkoutSchema";
@@ -45,7 +44,6 @@ export default function CheckoutPage() {
   const bundleSavings = cartBundleSavings(items);
   const specialOffer = Math.round(bundleSavings * 100) / 100;
   const { user, refreshOrders } = useAuth();
-  const { toast } = useToast();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [summaryOpen, setSummaryOpen] = useState(false);
@@ -156,11 +154,6 @@ export default function CheckoutPage() {
       navigate("/checkout/eft-instructions", { state });
     } catch (err) {
       setCheckoutError(paymentErrorMessage(err));
-      toast({
-        title: "Checkout unavailable",
-        description: paymentErrorMessage(err),
-        variant: "destructive",
-      });
       setBusy(false);
     }
   };
