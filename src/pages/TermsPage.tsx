@@ -1,3 +1,4 @@
+import { businessInfo } from "@/data/businessInfo";
 import { Link } from "react-router-dom";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import JsonLd from "@/components/JsonLd";
@@ -56,7 +57,7 @@ export default function TermsPage() {
               By using this Website, you agree to be bound by these Terms and Conditions of Use ("Terms") and our <Link to="/privacy" className="text-primary hover:underline">Privacy Policy</Link>. Please review them carefully.
             </p>
             <p className="mt-3">
-              Peptide South Africa (Pty) Ltd ("Peptide South Africa", "we", "us") owns and manages the Website. You may only use the Website if you can form a binding contract with us and comply with these Terms and all applicable South African and international laws, rules, and regulations.
+              {businessInfo.legalName} ("Peptide South Africa", "we", "us") owns and manages the Website. Company registration details are set out in our <Link to="/impressum" className="text-primary hover:underline">Legal Notice</Link>. You may only use the Website if you can form a binding contract with us and comply with these Terms and all applicable South African and international laws, rules, and regulations.
             </p>
             <p className="mt-3">
               We may alter these Terms without notice, and your continued use of the Website signifies agreement to any future changes. You are encouraged to review these Terms regularly. If you disagree, please do not use our Website.

@@ -1,7 +1,7 @@
 const SITE_URL = "https://www.peptide-south-africa.com";
 const SITE_NAME = "Peptide South Africa";
 
-import { businessInfo, postalAddressSchema, PUBLISH_NAP } from "@/data/businessInfo";
+import { businessInfo, postalAddressSchema } from "@/data/businessInfo";
 import { PREORDER_MODE } from "@/lib/preorder";
 
 /** schema.org availability — PreOrder for everything while the store is restocking. */
@@ -28,11 +28,6 @@ export const localBusinessSchema = {
     "Research-use peptide compounds with published analytical reports where available and local fulfilment from Cape Town across South Africa.",
   ...(businessInfo.email ? { email: businessInfo.email } : {}),
   address: postalAddressSchema(),
-  geo: {
-    "@type": "GeoCoordinates",
-    latitude: businessInfo.geo.latitude,
-    longitude: businessInfo.geo.longitude,
-  },
   areaServed: [{ "@type": "Country", name: "South Africa" }],
   openingHoursSpecification: {
     "@type": "OpeningHoursSpecification",
@@ -47,6 +42,8 @@ export const organizationSchema = {
   "@type": "Organization",
   "@id": `${SITE_URL}/#organization`,
   name: SITE_NAME,
+  legalName: businessInfo.legalName,
+  identifier: { "@type": "PropertyValue", propertyID: "CIPC company registration number", value: businessInfo.registrationNumber },
   url: SITE_URL,
   logo: `${SITE_URL}/logo-horizontal.png`,
   description:
