@@ -15,7 +15,7 @@ jobs:
           node-version: "22"
       - name: Install pinned Vercel CLI before loading credentials
         working-directory: ${{ runner.temp }}
-        run: npm install --prefix ./founder-cli --no-audit --no-fund --ignore-scripts vercel@59.16.0
+        run: npm install --prefix ./founder-cli --no-audit --no-fund vercel@59.16.0
       - name: Validate Vercel identity and production settings only
         working-directory: ${{ runner.temp }}
         env:
@@ -35,6 +35,7 @@ jobs:
           trap 'rm -rf -- "$dir"' EXIT
           cd "$dir"
           vc() { "$RUNNER_TEMP/founder-cli/node_modules/.bin/vercel" "$@" --token="$VERCEL_TOKEN" >/dev/null 2>&1; }
+          if vc --version; then echo "Vercel CLI available"; else fail "CLI startup failed"; fi
           if vc whoami; then echo 'Vercel identity verified'; else echo 'Account identity unavailable. Checking project permissions directly.'; fi
           node --input-type=module 2>/dev/null <<'JS' || fail 'Project metadata request unavailable'
           const {VERCEL_ORG_ID:team,VERCEL_PROJECT_ID:id,VERCEL_TOKEN:key}=process.env;
@@ -60,6 +61,11 @@ jobs:
             if grep -Eqi 'not valid|invalid token' "$dir/cli.log"; then fail 'CLI rejected token'; fi
             if grep -Eqi 'permission|access|forbidden' "$dir/cli.log"; then fail 'CLI project access denied'; fi
             if grep -Eqi 'cannot find|module_not_found' "$dir/cli.log"; then fail 'CLI installation error'; fi
+            node - "$dir/cli.log" <<'JS'
+            const log=require('node:fs').readFileSync(process.argv[2],'utf8');
+            const reasons=['not authorized','unauthorized','not authenticated','no existing credentials','user information','current user','user not found','user data','account','scope','team','project not found','could not retrieve project','not linked','invalid project','unrecognized','unknown','unexpected','deprecated','not supported','not allowed','not found','does not exist','invalid','path','failed to fetch','token','403','401','404','500','429','ENOENT','ERR_','TypeError','SyntaxError','timeout','missing','outside','denied','auth','sensitive','production','pulling','retrieving project','loading','flag','option','argument','linked','no such file','cannot','error'];
+            console.log('CLI diagnostic categories:',reasons.filter(k=>log.toLowerCase().includes(k.toLowerCase())).join(', '));
+          JS
             fail 'Production configuration pull failed'
           fi
           echo 'Production configuration pull completed'
