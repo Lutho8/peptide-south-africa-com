@@ -1,0 +1,54 @@
+name: Production checkout monitor
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+    - cron: "7 * * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/checkout-production-monitor.yml"
+      - "scripts/ci/checkout-production-probe.mjs"
+      - "scripts/ci/checkout-mobile-monitor.mjs"
+      - "src/pages/CheckoutPage.tsx"
+      - "src/lib/eftCheckout.ts"
+permissions:
+  contents: read
+  issues: write
+concurrency:
+  group: production-checkout-monitor-${{ github.event_name }}
+  cancel-in-progress: false
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Probe production checkout dependencies
+        run: node scripts/ci/checkout-production-probe.mjs
+      - name: Install mobile browsers
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && github.event.schedule == '7 * * * *')
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium webkit
+      - name: Verify mobile failure recovery and retry
+        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'schedule' && github.event.schedule == '7 * * * *')
+        run: node scripts/ci/checkout-mobile-monitor.mjs
+      - name: Open or update checkout incident
+        if: failure() && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          node --input-type=module <<'JS'
+          import {execFileSync} from 'node:child_process';
+          const title='Production checkout monitor failure';
+          const issues=JSON.parse(execFileSync('gh',['issue','list','--state','open','--search',title+' in:title','--json','number,title'],{encoding:'utf8'}));
+          const issue=issues.find(item=>item.title===title);
+          const body='Production checkout monitoring failed. Inspect the failed check and restore checkout. '+process.env.RUN_URL;
+          if(issue)execFileSync('gh',['issue','comment',String(issue.number),'--body',body]);
+          else execFileSync('gh',['issue','create','--title',title,'--body',body]);
+          JS

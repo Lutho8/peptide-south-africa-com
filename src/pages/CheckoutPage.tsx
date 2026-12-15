@@ -73,6 +73,9 @@ export default function CheckoutPage() {
     }
   });
   const [errors, setErrors] = useState<CheckoutErrors>({});
+  const [checkoutError, setCheckoutError] = useState("");
+  const errorRef = useRef<HTMLDivElement>(null);
+  useEffect(() => { if (checkoutError) errorRef.current?.focus(); }, [checkoutError]);
   const entryTracked = useRef(false);
 
   useEffect(() => {
@@ -128,6 +131,7 @@ export default function CheckoutPage() {
       });
       return;
     }
+    setCheckoutError("");
     setBusy(true);
     const offer = currentOffer();
     trackEvent({ event: "checkout_started", props: { displayed_price_zar: shippingMath.grandTotal, item_count: items.length, ...(offer ? { offer_id: offer.offer_id } : {}) } });
@@ -151,6 +155,7 @@ export default function CheckoutPage() {
       clearCart();
       navigate("/checkout/eft-instructions", { state });
     } catch (err) {
+      setCheckoutError(paymentErrorMessage(err));
       toast({
         title: "Checkout unavailable",
         description: paymentErrorMessage(err),
@@ -179,6 +184,13 @@ export default function CheckoutPage() {
         <div className="grid gap-4 lg:grid-cols-[1fr_400px] lg:gap-8">
           <div className="flex flex-col gap-6">
             <form id="checkout-form" onSubmit={handlePay} className="flex flex-col gap-6 [&_input]:scroll-mb-32 [&_select]:scroll-mb-32">
+              {checkoutError && <div ref={errorRef} tabIndex={-1} role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 p-4 text-sm scroll-mb-32">
+                <p className="font-semibold">Your order could not be completed</p>
+                <p className="mt-2">{checkoutError}</p>
+                <p className="mt-2 text-muted-foreground">Your cart and entered details are still on this page. Please try again.</p>
+                <button type="submit" disabled={busy} className="mt-3 min-h-12 rounded-lg bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-60">{busy ? "Retrying…" : "Try checkout again"}</button>
+              </div>}
+
               <section className="rounded-lg border border-border bg-card p-4 sm:p-6">
                 <h2 className="font-display text-base font-semibold text-foreground">
                   1. Where should we send your confirmation?
