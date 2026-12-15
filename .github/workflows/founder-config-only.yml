@@ -1,45 +1,49 @@
-name: Founder project configuration (metadata only)
+name: Founder isolated verification
 on:
   push:
     branches: [psa/founder-config-check-20261215]
-    paths: [.github/workflows/founder-config-only.yml]
-permissions: {}
+permissions:
+  contents: read
 jobs:
-  verify:
-    if: github.repository == 'Lutho8/peptide-south-africa-com' && github.ref == 'refs/heads/psa/founder-config-check-20261215'
+  synthetic:
     runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node --test scripts/psa-founder-sync.test.mjs
+      - run: npx --no-install vitest run src/test/store-catalogue.test.ts
+  identity:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
     timeout-minutes: 2
     steps:
-      - name: Verify PSA project and production variable metadata without requesting decrypted values
-        env:
-          KEY: ${{ secrets.FOUNDER_VERCEL_TOKEN }}
-          TEAM: ${{ vars.VERCEL_ORG_ID }}
-          PROJECT: ${{ vars.VERCEL_PROJECT_ID }}
-        shell: bash
+      - name: Verify GitHub issuer and signature without contacting the store
         run: |
           node --input-type=module <<'JS'
-          const {KEY, TEAM, PROJECT} = process.env;
-          function stop(reason) { console.error('::error::'+reason); process.exit(1); }
-          if (!KEY || TEAM !== 'team_JzyUL68zQD7Lo7gKWPiWxar7' || PROJECT !== 'prj_5BvjL0zY2hVAdlhpJ9DXYedY9MsQ') stop('Missing token or incorrect project settings');
-          async function get(path) {
-            const url = new URL(path,'https://api.vercel.com');
-            url.searchParams.set('teamId',TEAM);
-            const res = await fetch(url,{headers:{Authorization:'Bearer '+KEY},redirect:'error',signal:AbortSignal.timeout(15000)});
-            if (!res.ok) stop('Vercel API HTTP '+res.status);
-            return res.json();
-          }
-          try {
-            const p=await get('/v9/projects/'+PROJECT);
-            if (p.id!==PROJECT || p.accountId!==TEAM || p.name!=='peptide-south-africa-com') stop('Wrong project');
-            console.log('PSA project authentication verified');
-            const {envs}=await get('/v10/projects/'+PROJECT+'/env?decrypt=false');
-            for (const key of ['SUPABASE_URL','SUPABASE_SERVICE_ROLE_KEY']) {
-              const matches=envs.filter(e=>e.key===key && e.target?.includes('production') && !e.gitBranch);
-              if (matches.length!==1) stop('Missing or ambiguous production metadata for '+key);
-              const e=matches[0];
-              if (key==='SUPABASE_SERVICE_ROLE_KEY' && e.type!=='sensitive' && e.visibility!=='secret') stop('Service key protection not confirmed');
-              console.log('Verified production metadata for '+key);
-            }
-            console.log('Metadata only. No CLI pull, runtime value check, store query or CRM request.');
-          } catch { stop('Project metadata unavailable'); }
+          import { createPublicKey, verify } from 'node:crypto';
+          import assert from 'node:assert/strict';
+          const u = new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
+          assert.ok(u.protocol==='https:' && u.hostname.endsWith('.actions.githubusercontent.com'));
+          u.searchParams.set('audience','psa-founder-store');
+          const response = await fetch(u,{headers:{Authorization:'Bearer '+process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN},redirect:'error'});
+          if(!response.ok) throw Error('Identity request failed');
+          const {value} = await response.json();
+          const [h,p,s]=value.split('.');
+          const parse=part=>JSON.parse(Buffer.from(part,'base64url'));
+          const header=parse(h),claims=parse(p);
+          const url='https://token.actions.githubusercontent.com/.well-known/jwks';
+          const {keys}=await (await fetch(url,{redirect:'error'})).json();
+          const key=createPublicKey({key:keys.find(k=>k.kid===header.kid),format:'jwk'});
+          assert.ok(header.alg==='RS256' && verify('sha256',Buffer.from(h+'.'+p),key,Buffer.from(s,'base64url')));
+          assert.ok(claims.iss==='https://token.actions.githubusercontent.com' && claims.aud==='psa-founder-store');
+          assert.ok(claims.repository_id==='1248593271' && claims.repository_owner_id==='216901634');
+          assert.ok(claims.runner_environment==='github-hosted' && claims.workflow_ref.endsWith('@refs/heads/psa/founder-config-check-20261215'));
+          console.log('Verified GitHub signature, audience, repository, runner and isolated branch identity');
           JS
