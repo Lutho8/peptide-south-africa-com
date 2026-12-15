@@ -8,20 +8,20 @@
 // telephone is the South African (+27) primary public contact line — matches
 // the Google Business Profile. Keep in sync with GBP if it ever changes.
 
-export const PUBLISH_NAP = true;
+export const PUBLISH_NAP = false;
 
 export const businessInfo = {
-  legalName: "Peptide South Africa Pty Ltd",
-  streetAddress: "De Buurt, Richwood",
+  legalName: "Peptide South Africa (Pty) Ltd",
+  registrationNumber: "2026/550417/07",
+  streetAddress: "",
   addressLocality: "Milnerton",
   addressRegion: "Western Cape",
-  postalCode: "7441",
+  postalCode: "",
   addressCountry: "ZA",
   // E.164 format for schema.org / tel: links.
   telephone: "+27721242377",
   telephoneDisplay: "+27 72 124 2377",
   email: "hello@peptide-south-africa.com", // FILL_ME if different
-  geo: { latitude: -33.8686, longitude: 18.5426 }, // Richwood / Milnerton, Cape Town
   vatNumber: "", // optional, FILL_ME if VAT-registered
 };
 

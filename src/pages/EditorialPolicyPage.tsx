@@ -19,7 +19,7 @@ const policySchema = {
 const sections = [
   {
     title: "Who publishes our content",
-    body: "Peptide South Africa (Pty) Ltd publishes the Peptide South Africa research blog. Articles are prepared by the Peptide South Africa Editorial team. The company director responsible for website content is identified in our Legal Notice.",
+    body: "Peptide South Africa (Pty) Ltd publishes the Peptide South Africa research blog. Articles are prepared by the Peptide South Africa Editorial team. Company details are available in our Legal Notice.",
   },
   {
     title: "Evidence and sourcing",
