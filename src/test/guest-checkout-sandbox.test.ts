@@ -17,14 +17,14 @@ it('isolated guest checkout creates orders, tracking link and retry-safe email',
  const execute=()=>{if(done)return result;done=true;rows[table]??=[];if(value){const row={id:crypto.randomUUID(),...value};rows[table].push(row);result={data:row,error:null};}else result={data:rows[table].find(row=>filters.every(([k,v])=>row[k]===v))??null,error:null};return result;};
  const q:any={select:()=>q,eq:(k:string,v:any)=>{filters.push([k,v]);return q;},limit:()=>q,insert:(v:any)=>{value=v;return q;},single:async()=>execute(),maybeSingle:async()=>execute(),then:(resolve:any)=>Promise.resolve(execute()).then(resolve)};return q;}};
  const createClient=(_url:string,_key:string,options:any)=>options?.global?{auth:{getUser:async()=>({data:{user:{id:uid}},error:null})}}:admin;
- const env={SUPABASE_URL:'https://sandbox.invalid',SUPABASE_ANON_KEY:'fixture',SUPABASE_SERVICE_ROLE_KEY:'fixture-service-role-key-is-over-32-characters',CHECKOUT_STORE_SECRET:'sandbox-only',EFT_ACCOUNT_NAME:'SANDBOX DO NOT PAY',EFT_ACCOUNT_NUMBER:'0000000000',EFT_BRANCH_CODE:'000000'};
+ const env={VERCEL:'1',SUPABASE_URL:'https://sandbox.invalid',SUPABASE_ANON_KEY:'fixture',SUPABASE_SERVICE_ROLE_KEY:'fixture-service-role-key-is-over-32-characters',CHECKOUT_STORE_SECRET:'sandbox-only',EFT_ACCOUNT_NAME:'SANDBOX DO NOT PAY',EFT_ACCOUNT_NUMBER:'0000000000',EFT_BRANCH_CODE:'000000'};
  let edge:any;
  const requireMock=(name:string)=>name.includes('supabase-js')?{createClient}:name.includes('/guestTracking')?guestTracking:name.includes('/delivery')?delivery:name.includes('/readJsonBody')?jsonBody:name.includes('catalog-release')?catalog:name.includes('checkout-consent')?consent:name.includes('pricing')?pricing:name.includes('partnerAttribution')?{resolvePartnerAttribution:async()=>null}:{};
  const load=(file:string,extra:any={})=>{const exports:any={};vm.runInNewContext(ts.transpile(readFileSync(file,'utf8'),{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS}),{exports,require:requireMock,Response,Request,RangeError,crypto,console,TextEncoder,process:{env},Deno:{env:{get:(n:string)=>env[n as keyof typeof env]},serve:(h:any)=>{edge=h;}},...extra});return exports;};
  load('supabase/functions/eft-create-order/index.ts');
  const api=load('api/eft-create-order.ts',{fetch:async(url:string,init:any)=>{expect(url).toBe('https://sandbox.invalid/functions/v1/eft-create-order');return edge(new Request(url,init));}}).default;
  const base={catalogVersion:catalog.CATALOG_VERSION,firstName:'Sandbox',lastName:'Test',email:'sandbox@example.invalid',delivery:{phone:'082 123 4567',suburb:'Woodstock',address_line_1:'1 Sandbox Road',city:'Cape Town',province:'Western Cape',postal_code:'8001'},consent:{researchPurchaseAcknowledged:true,marketingConsent:false,policyVersion:consent.CHECKOUT_POLICY_VERSION,reportScopeVersion:consent.REPORT_SCOPE_VERSION,clientAcceptedAt:new Date().toISOString()}};
- const send=(body:any)=>api(new Request('https://sandbox.invalid/api/eft-create-order',{method:'POST',headers:{'x-real-ip':'192.0.2.1'},body:JSON.stringify(body)}));
+ const send=(body:any)=>api(new Request('https://sandbox.invalid/api/eft-create-order',{method:'POST',headers:{'x-forwarded-for':'192.0.2.1'},body:JSON.stringify(body)}));
  for(const [slug,prices] of Object.entries({selank:[888,2037,3196],semax:[788,1782,2796],cerebrolysin:[688,1527,2396],epitalon:[688,1527,2396],pinealon:[709,1581,2480]})){
  for(const [i,variantLabel] of ['Single Vial','3-Pack','5-Pack'].entries()){
  const body={...base,requestId:crypto.randomUUID(),selections:[{kind:'item',slug,variantLabel,quantity:1}]};
@@ -49,6 +49,9 @@ it('isolated guest checkout creates orders, tracking link and retry-safe email',
  expect((await send({...body,delivery:{...base.delivery,postal_code:'bad'}})).status).toBe(400);
  expect((await send({...body,catalogVersion:'old'})).status).toBe(409);
  expect((await send({...body,consent:null})).status).toBe(400);
+ const missingIp=await api(new Request('https://sandbox.invalid/api/eft-create-order',{method:'POST',body:JSON.stringify(body)}));
+ expect(missingIp.status).toBe(503);
+ expect((await missingIp.json()).code).toBe('RATE_LIMIT_UNAVAILABLE');
  expect(rows.orders).toHaveLength(15);
  const existing=rows.orders[0];
  const conflict={...base,requestId:existing.checkout_request_id,selections:existing.order_items,delivery:{...base.delivery,address_line_1:'2 Changed Road'}};

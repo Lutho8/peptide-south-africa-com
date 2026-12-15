@@ -107,7 +107,7 @@ export default async function handler(request: Request): Promise<Response> {
       auth: { persistSession: false, autoRefreshToken: false },
     });
     const ip = process.env.VERCEL === "1"
-      ? request.headers.get("x-vercel-forwarded-for")?.split(",")[0]?.trim()
+      ? (request.headers.get("x-vercel-forwarded-for") || request.headers.get("x-forwarded-for") || request.headers.get("x-real-ip"))?.split(",")[0]?.trim()
       : request.headers.get("x-real-ip")?.trim();
     if (!userId && !ip) return json({error:"Unable to verify checkout. Please retry.",code:"RATE_LIMIT_UNAVAILABLE"},503);
     const identity = userId ? `account:${userId}` : ip;
