@@ -4,6 +4,7 @@ import CourierShipmentTracking from "@/components/CourierShipmentTracking";
 import PaymentProofUpload from "@/components/PaymentProofUpload";
 import SEO from "@/components/SEO";
 import { formatZAR } from "@/lib/price";
+import { buildWhatsAppUrl } from "@/lib/contact";
 
 type Result = { status: string; total: number; currency: string; waybill?: string | null; shipmentUnavailable?: boolean };
 
@@ -105,6 +106,8 @@ function OrderTracking({ token }: { token: string }) {
             </button>
           )}
           <p className="mt-6 text-sm">
+            <a className="text-primary underline" href={buildWhatsAppUrl("Hi PSA, please help me find my order.")} target="_blank" rel="noreferrer">WhatsApp us</a>
+            {" · "}
             <a className="text-primary underline" href="mailto:support@peptide-south-africa.com">Contact support</a>
             {" · "}
             <Link className="text-primary underline" to="/shop">Continue shopping</Link>

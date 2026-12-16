@@ -26,7 +26,9 @@ export default function DiscountPopup() {
     ].some((path) =>
       location.pathname.startsWith(path),
     );
-    if (suppressed || localStorage.getItem(POPUP_DISMISSED_KEY)) {
+    // A full-screen offer that leaves the store must not interrupt phone shoppers.
+    const onPhone = window.matchMedia?.("(max-width: 767px)").matches;
+    if (suppressed || onPhone || localStorage.getItem(POPUP_DISMISSED_KEY)) {
       setShow(false);
       return;
     }
