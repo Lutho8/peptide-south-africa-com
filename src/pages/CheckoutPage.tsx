@@ -10,6 +10,7 @@ import { cartBundleSavings } from "@/lib/bundlePricing";
 import { currentOffer, trackCheckoutEntry, trackEvent } from "@/lib/analytics";
 import { validateCheckout, type CheckoutForm, type CheckoutErrors, SA_PROVINCES } from "@/lib/checkoutSchema";
 import { formatZAR } from "@/lib/price";
+import { buildWhatsAppUrl } from "@/lib/contact";
 import { VIAL_TEST_ID, vialTileFrameClasses, vialAccentBarSmClasses } from "@/lib/vialDesign";
 import {
   CHECKOUT_CONSENT_STATEMENTS,
@@ -73,7 +74,15 @@ export default function CheckoutPage() {
   const [errors, setErrors] = useState<CheckoutErrors>({});
   const [checkoutError, setCheckoutError] = useState("");
   const errorRef = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (checkoutError) errorRef.current?.focus(); }, [checkoutError]);
+  useEffect(() => {
+    if (!checkoutError) return;
+    // iOS Safari does not reliably scroll to a focused element, so scroll explicitly.
+    const frame = requestAnimationFrame(() => {
+      errorRef.current?.focus({ preventScroll: true });
+      errorRef.current?.scrollIntoView({ block: "center" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [checkoutError]);
   const entryTracked = useRef(false);
 
   useEffect(() => {
@@ -181,7 +190,11 @@ export default function CheckoutPage() {
                 <p className="font-semibold">Your order could not be completed</p>
                 <p className="mt-2">{checkoutError}</p>
                 <p className="mt-2 text-muted-foreground">Your cart and entered details are still on this page. Please try again.</p>
-                <button type="submit" disabled={busy} className="mt-3 min-h-12 rounded-lg bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-60">{busy ? "Retrying…" : "Try checkout again"}</button>
+                <div className="mt-3 flex flex-wrap items-center gap-3">
+                  <button type="submit" disabled={busy} className="min-h-12 rounded-lg bg-primary px-4 font-semibold text-primary-foreground disabled:opacity-60">{busy ? "Retrying…" : "Try checkout again"}</button>
+                  <a href={buildWhatsAppUrl("Hi, checkout is not working for me. Can you help me place my order?")} target="_blank" rel="noreferrer"
+                    className="inline-flex min-h-12 items-center rounded-lg border border-border bg-background px-4 font-semibold text-foreground">Order on WhatsApp</a>
+                </div>
               </div>}
 
               <section className="rounded-lg border border-border bg-card p-4 sm:p-6">

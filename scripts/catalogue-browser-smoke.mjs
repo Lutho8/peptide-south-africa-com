@@ -116,8 +116,10 @@ for (const [name,viewport] of [['desktop',{width:1440,height:1000}],['mobile',{w
      assert.equal(body.consent.researchPurchaseAcknowledged,true);
      assert.equal(body.delivery.postal_code,'8001');
      submissions++;
-     if (submissions === 1) {
-       requestId = body.requestId;
+     // The page retries a 503 once by itself, so the first submit uses two requests.
+     if (submissions <= 2) {
+       requestId ??= body.requestId;
+       assert.equal(body.requestId,requestId);
        await route.fulfill({status:503,json:{error:'Payment is temporarily unavailable. Please try again shortly.'}});
        return;
      }
@@ -160,7 +162,7 @@ for (const [name,viewport] of [['desktop',{width:1440,height:1000}],['mobile',{w
    await expect(page.getByLabel('Email address',{exact:true})).toHaveValue('checkout-fixture@example.invalid');
    await submit.tap();
    await expect(page.getByRole('heading',{name:'Pay by EFT',exact:true})).toBeVisible();
-   assert.equal(submissions,2);
+   assert.equal(submissions,3);
    const proofLink = page.getByRole('link',{name:'Get help matching a payment'});
    const proofUrl = new URL(await proofLink.getAttribute('href'));
    assert.equal(proofUrl.origin,'https://wa.me');
