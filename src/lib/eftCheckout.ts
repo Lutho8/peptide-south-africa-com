@@ -236,6 +236,9 @@ export async function startEftCheckout({
 
 export function paymentErrorMessage(err: unknown): string {
   const msg = err instanceof Error ? err.message : "Checkout could not be started";
+  if (/failed to fetch|networkerror|load failed|network request failed/i.test(msg)) {
+    return "We could not connect to checkout. Check your internet connection and try again.";
+  }
   return msg.includes("not configured") || msg.includes("503")
     ? "Payment is temporarily unavailable. Please try again shortly."
     : msg;
