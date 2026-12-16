@@ -121,11 +121,11 @@ export default function CartDrawer() {
                       )}
                       <span className="text-sm font-bold text-foreground">{format(item.unitPrice)}</span>
                       <div className="mt-auto flex items-center gap-2">
-                        <button onClick={() => updateQuantity(item.lineId, item.quantity - 1)} aria-label="Decrease quantity" className="flex h-8 w-8 items-center justify-center rounded-md border border-border hover:bg-muted">
+                        <button onClick={() => updateQuantity(item.lineId, item.quantity - 1)} aria-label="Decrease quantity" className="flex h-11 w-11 items-center justify-center rounded-md border border-border hover:bg-muted">
                           <Minus className="h-3.5 w-3.5" />
                         </button>
                         <span className="min-w-[2ch] text-center text-sm font-semibold">{item.quantity}</span>
-                        <button onClick={() => updateQuantity(item.lineId, item.quantity + 1)} aria-label="Increase quantity" className="flex h-8 w-8 items-center justify-center rounded-md border border-border hover:bg-muted">
+                        <button onClick={() => updateQuantity(item.lineId, item.quantity + 1)} aria-label="Increase quantity" className="flex h-11 w-11 items-center justify-center rounded-md border border-border hover:bg-muted">
                           <Plus className="h-3.5 w-3.5" />
                         </button>
                       </div>
@@ -133,7 +133,7 @@ export default function CartDrawer() {
                     <button
                       onClick={() => removeFromCart(item.lineId)}
                       aria-label="Remove item"
-                      className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
+                      className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
                     >
                       <X className="h-4 w-4" />
                     </button>

@@ -263,7 +263,7 @@ export default function CheckoutPage() {
                     <div>
                       <label htmlFor="checkout-province" className="mb-1 block text-sm font-medium">Province</label>
                       <select id="checkout-province" required autoComplete="address-level1" value={form.region} onChange={(e) => setField("region", e.target.value)}
-                        aria-invalid={!!errors.region} className={inputCls}>
+                        aria-invalid={!!errors.region} className={`${inputCls} h-[50px]`}>
                         <option value="">Select province</option>
                         {SA_PROVINCES.map((p) => <option key={p} value={p}>{p}</option>)}
                       </select>
@@ -295,7 +295,7 @@ export default function CheckoutPage() {
                       checked={form.researchPurchaseAcknowledged}
                       onChange={(event) => setField("researchPurchaseAcknowledged", event.target.checked)}
                       aria-invalid={!!errors.researchPurchaseAcknowledged}
-                      className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
+                      className="h-5 w-5 shrink-0 accent-primary"
                     />
                     <span className="space-y-2 text-xs leading-relaxed text-foreground">
                       <span className="block">{CHECKOUT_CONSENT_STATEMENTS.age}</span>
@@ -320,7 +320,7 @@ export default function CheckoutPage() {
                       type="checkbox"
                       checked={form.marketingConsent}
                       onChange={(event) => setField("marketingConsent", event.target.checked)}
-                      className="mt-0.5 h-4 w-4 shrink-0 accent-primary"
+                      className="h-5 w-5 shrink-0 accent-primary"
                     />
                     <span className="text-xs leading-relaxed text-foreground">{CHECKOUT_CONSENT_STATEMENTS.marketing}</span>
                   </label>

@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { X } from "lucide-react";
+import { hasMobilePurchaseBar } from "@/lib/mobilePurchaseBar";
 
 const STORAGE_KEY = "psa-cookie-consent";
 const LEGACY_KEY = "rtt-cookie-consent";
@@ -23,6 +24,7 @@ export default function CookieConsent({ inline = false }: { inline?: boolean }) 
   // Synchronous init avoids the post-mount flash that can shift perceived layout.
   const [decided, setDecided] = useState<boolean>(() => readInitialDecision());
   const [mounted, setMounted] = useState(false);
+  const { pathname } = useLocation();
 
   useEffect(() => {
     if (decided) return;
@@ -48,7 +50,9 @@ export default function CookieConsent({ inline = false }: { inline?: boolean }) 
       aria-label="Cookie preferences"
       className={inline
         ? "mx-auto my-2 w-fit max-w-full rounded-full border border-border bg-card px-3 py-1.5"
-        : "fixed bottom-3 left-3 z-[60] max-w-[320px] rounded-full border border-border bg-card/95 px-3 py-1.5 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-card/85"}
+        : `fixed left-3 z-[60] max-w-[320px] rounded-full border border-border bg-card/95 px-3 py-1 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-card/85 ${
+          hasMobilePurchaseBar(pathname) ? "bottom-40 lg:bottom-3" : "bottom-20 lg:bottom-3"
+        }`}
     >
       <div className="flex items-center gap-2">
         <p className="flex-1 text-[11px] leading-tight text-muted-foreground">
@@ -59,16 +63,16 @@ export default function CookieConsent({ inline = false }: { inline?: boolean }) 
         </p>
         <button
           onClick={accept}
-          className="rounded-full bg-primary px-3 py-1 text-[11px] font-semibold text-primary-foreground hover:opacity-90"
+          className="min-h-10 rounded-full bg-primary px-4 text-xs font-semibold text-primary-foreground hover:opacity-90"
         >
           OK
         </button>
         <button
           onClick={decline}
           aria-label="Decline cookies"
-          className="rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
         >
-          <X className="h-3 w-3" />
+          <X className="h-4 w-4" />
         </button>
       </div>
     </div>

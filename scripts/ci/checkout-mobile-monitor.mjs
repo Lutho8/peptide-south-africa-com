@@ -17,6 +17,29 @@ async function errorIsOnScreen(page) {
     });
 }
 
+// First-time visitors see the cookie banner and WhatsApp button; neither may
+// cover the fixed purchase bar.
+async function purchaseBarsAreClear(page) {
+  for (const path of ["/product/ghk-cu-50mg", "/build-your-stack", "/cart"]) {
+    await page.goto(base + path, { waitUntil: "domcontentloaded" });
+    await page.getByRole("dialog", { name: "Cookie preferences" }).waitFor();
+    if (path === "/cart")
+      await page.getByRole("region", { name: "Cart total and checkout" }).waitFor();
+    const result = await page.evaluate(() => {
+      const bar = [...document.querySelectorAll(".fixed.bottom-0")].find(
+        (element) => element.getBoundingClientRect().height,
+      );
+      if (!bar) return "no purchase bar";
+      const { top } = bar.getBoundingClientRect();
+      for (let x = 4; x < innerWidth; x += 12)
+        for (let y = top + 4; y < innerHeight - 2; y += 8)
+          if (!bar.contains(document.elementFromPoint(x, y))) return "covered";
+      return "clear";
+    });
+    if (result !== "clear") throw Error(`Purchase bar on ${path}: ${result}`);
+  }
+}
+
 for (const [engine, name, width] of [
   [chromium, "mobile Chromium", 390],
   [webkit, "mobile Safari", 390],
@@ -86,6 +109,7 @@ for (const [engine, name, width] of [
         ]),
       );
     }, product);
+    await purchaseBarsAreClear(page);
     await page.goto(base + "/checkout", { waitUntil: "domcontentloaded" });
     const decline = page.getByRole("button", {
       name: "Decline cookies",

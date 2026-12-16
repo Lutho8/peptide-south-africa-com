@@ -59,7 +59,7 @@ export default function CartPage() {
     <>
       <SEO title="Your Cart" description="Review your selected peptides before checkout." path={mp("/cart")} lang={lang} alternates={buildAlternates("/cart")} noindex />
       <Breadcrumbs crumbs={[{ label: "Home", href: mp("/") }, { label: "Cart" }]} />
-      <div className="container max-w-3xl py-10">
+      <div className="container max-w-3xl py-6 pb-32 md:py-10">
         <Link to={mp("/shop")} className="mb-6 inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-4 w-4" /> Continue Shopping
         </Link>
@@ -112,11 +112,11 @@ export default function CartPage() {
                 )}
                 <span className="mt-1 font-display font-bold text-foreground">{format(item.unitPrice * item.quantity)}</span>
                 <div className="mt-auto flex items-center gap-2">
-                  <button onClick={() => updateQuantity(item.lineId, item.quantity - 1)} className="rounded-md border border-border p-2 hover:bg-muted" aria-label="Decrease quantity">
+                  <button onClick={() => updateQuantity(item.lineId, item.quantity - 1)} className="flex h-11 w-11 items-center justify-center rounded-md border border-border hover:bg-muted" aria-label="Decrease quantity">
                     <Minus className="h-3.5 w-3.5" />
                   </button>
                   <span className="min-w-[2ch] text-center font-medium">{item.quantity}</span>
-                  <button onClick={() => updateQuantity(item.lineId, item.quantity + 1)} className="rounded-md border border-border p-2 hover:bg-muted" aria-label="Increase quantity">
+                  <button onClick={() => updateQuantity(item.lineId, item.quantity + 1)} className="flex h-11 w-11 items-center justify-center rounded-md border border-border hover:bg-muted" aria-label="Increase quantity">
                     <Plus className="h-3.5 w-3.5" />
                   </button>
                 </div>
@@ -124,7 +124,7 @@ export default function CartPage() {
               <button
                 onClick={() => removeFromCart(item.lineId)}
                 aria-label="Remove item"
-                className="absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
+                className="absolute right-1 top-1 flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground hover:bg-muted"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -196,6 +196,19 @@ export default function CartPage() {
             <FrequentlyBoughtTogether slug={anchorSlug} variant="single" />
           </div>
         )}
+      </div>
+
+      <div
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur-md lg:hidden"
+        role="region"
+        aria-label="Cart total and checkout"
+      >
+        <Link
+          to={mp("/checkout")}
+          className="flex min-h-12 w-full items-center justify-center rounded-lg bg-hero-gradient px-3 font-bold text-primary-foreground shadow-glow active:scale-[0.98]"
+        >
+          Checkout · {format(grandTotal)}
+        </Link>
       </div>
     </>
   );

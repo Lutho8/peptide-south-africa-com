@@ -18,17 +18,16 @@ import { EFT_SESSION_KEY, type EftInstructionsState } from "@/lib/eftCheckout";
 import { useAuth } from "@/hooks/useAuth";
 import { buildWhatsAppUrl } from "@/lib/contact";
 import { currentOffer, trackEvent } from "@/lib/analytics";
+import { copyText } from "@/lib/clipboard";
 
 function useCopy(): [string | null, (key: string, value: string) => void] {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const copy = (key: string, value: string) => {
-    navigator.clipboard
-      .writeText(value)
-      .then(() => {
-        setCopiedKey(key);
-        window.setTimeout(() => setCopiedKey((k) => (k === key ? null : k)), 1800);
-      })
-      .catch(() => {});
+    void copyText(value).then((copied) => {
+      if (!copied) return;
+      setCopiedKey(key);
+      window.setTimeout(() => setCopiedKey((k) => (k === key ? null : k)), 1800);
+    });
   };
   return [copiedKey, copy];
 }
@@ -36,6 +35,7 @@ function useCopy(): [string | null, (key: string, value: string) => void] {
 function DetailRow({
   label,
   value,
+  copyValue = value,
   copyKey,
   copiedKey,
   onCopy,
@@ -43,6 +43,7 @@ function DetailRow({
 }: {
   label: string;
   value: string;
+  copyValue?: string;
   copyKey?: string;
   copiedKey: string | null;
   onCopy: (key: string, value: string) => void;
@@ -57,7 +58,7 @@ function DetailRow({
       {copyKey && (
         <button
           type="button"
-          onClick={() => onCopy(copyKey, value)}
+          onClick={() => onCopy(copyKey, copyValue)}
           aria-label={`Copy ${label}`}
           className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground transition-all hover:bg-muted active:scale-[0.97]"
         >
@@ -198,7 +199,7 @@ export default function EftInstructionsPage() {
               <DetailRow label="Account number" value={bank.account_number} copyKey="acc" copiedKey={copiedKey} onCopy={copy} />
               <DetailRow label="Branch code" value={bank.branch_code} copyKey="branch" copiedKey={copiedKey} onCopy={copy} />
               <DetailRow label="Reference" value={paymentReference} copyKey="ref2" copiedKey={copiedKey} onCopy={copy} />
-              <DetailRow label="Amount" value={formatZAR(amount)} copyKey="amt" copiedKey={copiedKey} onCopy={copy} />
+              <DetailRow label="Amount" value={formatZAR(amount)} copyValue={amount.toFixed(2)} copyKey="amt" copiedKey={copiedKey} onCopy={copy} />
             </div>
             <p className="mt-4 rounded-md bg-trust/10 px-3 py-2 text-xs font-semibold leading-relaxed text-trust">
               Bank transfers can take 1–2 business days to clear. We prepare your order for dispatch after we verify the deposit.
