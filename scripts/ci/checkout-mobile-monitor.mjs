@@ -1,5 +1,22 @@
 import { chromium, webkit, devices } from "playwright";
 const base = process.env.BASE_URL || "https://www.peptide-south-africa.com";
+
+async function errorIsOnScreen(page) {
+  await page
+    .waitForFunction(
+      () => {
+        const retry = [...document.querySelectorAll('[role="alert"] button')].at(-1);
+        const box = retry?.getBoundingClientRect();
+        return box && box.top >= 0 && box.bottom <= innerHeight - 90;
+      },
+      undefined,
+      { timeout: 5000 },
+    )
+    .catch(() => {
+      throw Error("Checkout error and retry button are off screen");
+    });
+}
+
 for (const [engine, name, width] of [
   [chromium, "mobile Chromium", 390],
   [webkit, "mobile Safari", 390],
@@ -103,6 +120,7 @@ for (const [engine, name, width] of [
     )
       throw Error("Contact details lost on failure");
     if (attempts !== 2) throw Error("Automatic retry did not run");
+    await errorIsOnScreen(page);
     const help = page.getByRole("link", { name: "Order on WhatsApp" });
     if (!(await help.getAttribute("href"))?.startsWith("https://wa.me/"))
       throw Error("WhatsApp help missing on failure");
@@ -113,6 +131,7 @@ for (const [engine, name, width] of [
       .getByRole("button", { name: "Try checkout again", exact: true })
       .waitFor();
     if (attempts !== 4) throw Error("Inline retry did not submit");
+    await errorIsOnScreen(page);
     await page.reload({ waitUntil: "domcontentloaded" });
     if (
       (await page.getByLabel("Email address", { exact: true }).inputValue()) !==

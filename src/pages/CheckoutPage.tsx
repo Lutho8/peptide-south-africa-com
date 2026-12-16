@@ -74,7 +74,15 @@ export default function CheckoutPage() {
   const [errors, setErrors] = useState<CheckoutErrors>({});
   const [checkoutError, setCheckoutError] = useState("");
   const errorRef = useRef<HTMLDivElement>(null);
-  useEffect(() => { if (checkoutError) errorRef.current?.focus(); }, [checkoutError]);
+  useEffect(() => {
+    if (!checkoutError) return;
+    // iOS Safari does not reliably scroll to a focused element, so scroll explicitly.
+    const frame = requestAnimationFrame(() => {
+      errorRef.current?.focus({ preventScroll: true });
+      errorRef.current?.scrollIntoView({ block: "center" });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [checkoutError]);
   const entryTracked = useRef(false);
 
   useEffect(() => {
