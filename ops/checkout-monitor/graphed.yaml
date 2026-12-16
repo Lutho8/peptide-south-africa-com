@@ -1,0 +1,14 @@
+slug: psa-checkout-monitor
+name: PSA Checkout Monitor
+
+# GitHub starts this repository's schedules many hours late, so the frequent
+# production check runs here. Deploy from this folder with `graphed deploy`.
+# The CLI leaves a nested .git here; remove it before committing.
+jobs:
+  checkout-probe:
+    command: node index.mjs
+    schedule:
+      cron: "*/15 * * * *"
+      timezone: Africa/Johannesburg
+    timeout_seconds: 600
+    retries: 0

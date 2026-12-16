@@ -14,7 +14,7 @@ export const SA_PROVINCES = [
   "Western Cape",
 ];
 
-const NAME_RE = /^[\p{L}][\p{L}\s\-'.]{0,59}$/u;
+const NAME_RE = /^[\p{L}][\p{L}\p{M}\s\-'’‘.]{0,59}$/u;
 
 export type CheckoutForm = {
   firstName: string;

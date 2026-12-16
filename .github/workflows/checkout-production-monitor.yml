@@ -9,6 +9,7 @@ on:
       - ".github/workflows/checkout-production-monitor.yml"
       - "scripts/ci/checkout-production-probe.mjs"
       - "scripts/ci/checkout-mobile-monitor.mjs"
+      - "ops/checkout-monitor/**"
       - "src/pages/CheckoutPage.tsx"
       - "src/lib/eftCheckout.ts"
 permissions:

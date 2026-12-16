@@ -175,6 +175,34 @@ function clearEftRequestId(requestId: string): void {
   }
 }
 
+const REQUEST_TIMEOUT_MS = 30_000;
+const RETRY_DELAY_MS = 1_200;
+
+/**
+ * Retries a dropped connection or gateway-style failure once. Safe because the
+ * server treats a repeated requestId as the same order.
+ */
+async function postOrder(init: RequestInit): Promise<Response> {
+  const attempt = async () => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+    try {
+      return await fetch("/api/eft-create-order", { ...init, signal: controller.signal });
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+  try {
+    const response = await attempt();
+    if (![502, 503, 504].includes(response.status)) return response;
+  } catch (error) {
+    // A timeout already cost the customer 30 seconds: let them decide.
+    if (error instanceof Error && error.name === "AbortError") throw error;
+  }
+  await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+  return attempt();
+}
+
 /**
  * EFT-only checkout: submits price-free selections to the same-origin server,
  * which creates the authoritative order before invoking the existing EFT
@@ -194,7 +222,7 @@ export async function startEftCheckout({
 
   const { data: sessionData } = await supabase.auth.getSession();
   const accessToken = sessionData.session?.access_token;
-  const response = await fetch("/api/eft-create-order", {
+  const response = await postOrder({
     method: "POST",
     headers: {
       ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
@@ -236,7 +264,7 @@ export async function startEftCheckout({
 
 export function paymentErrorMessage(err: unknown): string {
   const msg = err instanceof Error ? err.message : "Checkout could not be started";
-  if (/failed to fetch|networkerror|load failed|network request failed/i.test(msg)) {
+  if (/failed to fetch|networkerror|load failed|network request failed|aborted/i.test(msg)) {
     return "We could not connect to checkout. Check your internet connection and try again.";
   }
   return msg.includes("not configured") || msg.includes("503")

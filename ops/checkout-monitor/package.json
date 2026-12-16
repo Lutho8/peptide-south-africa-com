@@ -1,0 +1,9 @@
+{
+  "name": "psa-checkout-monitor",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1191.0",
+    "@graphed-inc/sdk": "0.0.5"
+  }
+}
