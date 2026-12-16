@@ -268,7 +268,7 @@ Deno.serve(async (req)=>{
     const storefrontName = petsCheckout ? 'Peptides4Pets' : 'Peptide South Africa';
     const dispatchLine = petsCheckout
       ? `Once the matching deposit is verified, we'll confirm your order and queue it for local courier dispatch.`
-      : `Once the matching deposit is verified, we'll confirm your order and dispatch Monday–Wednesday in insulated cold-chain packaging.`;
+      : `Once the matching deposit is verified, we'll confirm your order and dispatch it in insulated cold-chain packaging. Delivery takes 1–2 business days once your payment clears.`;
     const eftText = [
       `Hi${customerName ? ' ' + customerName : ''},`,
       ``,

@@ -39,7 +39,7 @@ const NEXT_STEPS = [
   {
     icon: Package,
     title: "Cold-chain dispatch",
-    body: "Validated insulated packaging ships Monday–Wednesday. Available published supplier reports remain accessible in the testing archive.",
+    body: "Orders ship in validated insulated packaging and arrive within 1–2 business days once payment clears. Available published supplier reports remain accessible in the testing archive.",
   },
   {
     icon: Activity,
