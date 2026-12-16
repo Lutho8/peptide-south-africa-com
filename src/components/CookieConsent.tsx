@@ -51,7 +51,7 @@ export default function CookieConsent({ inline = false }: { inline?: boolean }) 
       className={inline
         ? "mx-auto my-2 w-fit max-w-full rounded-full border border-border bg-card px-3 py-1.5"
         : `fixed left-3 z-[60] max-w-[320px] rounded-full border border-border bg-card/95 px-3 py-1 shadow-lg backdrop-blur supports-[backdrop-filter]:bg-card/85 ${
-          hasMobilePurchaseBar(pathname) ? "bottom-40 lg:bottom-3" : "bottom-20 lg:bottom-3"
+          hasMobilePurchaseBar(pathname) ? "bottom-24 max-[369px]:bottom-40 lg:bottom-3" : "bottom-20 lg:bottom-3"
         }`}
     >
       <div className="flex items-center gap-2">

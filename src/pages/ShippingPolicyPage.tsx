@@ -23,7 +23,7 @@ export default function ShippingPolicyPage() {
     <>
       <SEO
         title="Shipping Policy — South Africa"
-        description="Same-day dispatch from Cape Town before 14:00 SAST. Aramex / PEP Paxi 1–5 business days. Free shipping from R1,500 after discounts and paid add-ons. Discreet, unbranded packaging."
+        description="Delivery across South Africa in 1–2 business days once your EFT payment clears. Free shipping from R1,500 after discounts and paid add-ons. Discreet, unbranded packaging."
         path="/shipping"
         lang="en"
         alternates={buildAlternates("/shipping")}
@@ -66,19 +66,19 @@ export default function ShippingPolicyPage() {
                     <tr className="border-t border-border">
                       <td className="px-4 py-2">Metro (Cape Town, JHB, DBN, PTA)</td>
                       <td className="px-4 py-2">Aramex / PEP Paxi</td>
-                      <td className="px-4 py-2">1–3 business days</td>
+                      <td className="px-4 py-2">1–2 business days</td>
                       <td className="px-4 py-2 font-semibold text-foreground">R1,500</td>
                     </tr>
                     <tr className="border-t border-border">
                       <td className="px-4 py-2">Regional &amp; outlying</td>
                       <td className="px-4 py-2">Aramex / PEP Paxi</td>
-                      <td className="px-4 py-2">2–5 business days</td>
+                      <td className="px-4 py-2">1–2 business days</td>
                       <td className="px-4 py-2 font-semibold text-foreground">R1,500</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
-              <p className="mt-3">All windows are carrier estimates and are not guaranteed unless explicitly stated.</p>
+              <p className="mt-3">Delivery times start once your payment clears. All windows are carrier estimates and are not guaranteed unless explicitly stated.</p>
             </section>
 
             <section>

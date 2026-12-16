@@ -12,7 +12,7 @@ const messages = [
     icon: Truck,
     text: PREORDER_MODE
       ? "Free shipping across South Africa on orders over R1,500 — dispatch begins when stock lands"
-      : "Free shipping across South Africa on orders over R1,500 — same-day dispatch from Cape Town",
+      : "Free shipping over R1,500 — delivery in 1–2 business days once payment clears",
   },
   {
     icon: ShieldCheck,

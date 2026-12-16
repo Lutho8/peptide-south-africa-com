@@ -128,7 +128,7 @@ export function productSchema(product: {
     deliveryTime: {
       "@type": "ShippingDeliveryTime",
       handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 1, unitCode: "DAY" },
-      transitTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 3, unitCode: "DAY" },
+      transitTime: { "@type": "QuantitativeValue", minValue: 1, maxValue: 2, unitCode: "DAY" },
     },
   };
 
@@ -233,7 +233,7 @@ export const entityClusters = {
       { label: "About Us", href: "/about", description: "Our mission, team, and pharmaceutical-grade sourcing standards." },
       { label: "FAQ", href: "/faq", description: "Common questions about research-use products, documentation and shipping." },
       { label: "Research Hub", href: "/research", description: "Evidence-based research tools and peptide database." },
-      { label: "Shipping Policy", href: "/shipping", description: "Same-day dispatch from Cape Town across South Africa." },
+      { label: "Shipping Policy", href: "/shipping", description: "Delivery across South Africa in 1–2 business days once payment clears." },
     ],
   },
 };

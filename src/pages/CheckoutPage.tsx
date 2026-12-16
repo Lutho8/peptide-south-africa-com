@@ -277,7 +277,7 @@ export default function CheckoutPage() {
                     </label>
                     {errors.postalCode && <p role="alert" className="mt-1 text-xs text-destructive">{errText(errors.postalCode)}</p>}
                   </div>
-                  <p className="text-xs text-muted-foreground">Delivery across South Africa. Dispatch follows payment verification; delivery timing depends on your location.</p>
+                  <p className="text-xs text-muted-foreground">Delivery across South Africa in 1–2 business days once your payment clears.</p>
                 </div>
               </section>
 

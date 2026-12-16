@@ -34,7 +34,7 @@ export default function DeliveryReturnsAccordion({ defaultOpen = null, className
             <ul className="ml-1 flex flex-col gap-1.5">
               <li>• Dispatch follows EFT payment verification.</li>
               <li>• Local courier (The Courier Guy / Ramhis).</li>
-              <li>• <span className="font-semibold text-foreground">1–3 business days</span> nationwide.</li>
+              <li>• <span className="font-semibold text-foreground">1–2 business days</span> nationwide once your payment clears.</li>
               <li>• Flat <span className="font-semibold text-foreground">R89</span> · free shipping on orders over <span className="font-semibold text-foreground">R1,500</span>.</li>
               <li>• Tracking link emailed once the courier collects.</li>
             </ul>
