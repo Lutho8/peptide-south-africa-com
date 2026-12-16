@@ -2,6 +2,9 @@ name: EFT sandbox contract
 
 on:
   schedule:
+    # Full contract on the isolated stack; needs no tunnel or Vercel credentials.
+    - cron: "17 2 * * *"
+    # Deployed canary: same contract through a disposable Vercel deployment.
     - cron: "17 4 * * *"
   workflow_dispatch:
   pull_request:
@@ -48,7 +51,8 @@ permissions:
   issues: write
 
 concurrency:
-  group: eft-sandbox-contract-${{ github.workflow }}-${{ github.ref }}
+  # Keep the two nightly schedules apart: GitHub can delay one into the other.
+  group: eft-sandbox-contract-${{ github.workflow }}-${{ github.ref }}-${{ github.event.schedule }}
   cancel-in-progress: true
 
 jobs:
@@ -228,7 +232,7 @@ jobs:
           fi
 
       - name: Install pinned Cloudflare tunnel client
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        if: github.event.schedule == '17 4 * * *' || github.event_name == 'workflow_dispatch'
         shell: bash
         run: |
           curl --fail --silent --show-error --location \
@@ -240,7 +244,7 @@ jobs:
           chmod 700 "$RUNNER_TEMP/cloudflared"
 
       - name: Expose the disposable Supabase API to the canary deployment
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        if: github.event.schedule == '17 4 * * *' || github.event_name == 'workflow_dispatch'
         shell: bash
         run: |
           nohup "$RUNNER_TEMP/cloudflared" tunnel --url "$EFT_SANDBOX_SUPABASE_URL" --no-autoupdate \
@@ -275,7 +279,7 @@ jobs:
           echo "EFT_CANARY_SUPABASE_URL=$tunnel_url" >> "$GITHUB_ENV"
 
       - name: Deploy disposable Vercel checkout canary
-        if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+        if: (github.event.schedule == '17 4 * * *' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
         shell: bash
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
@@ -364,10 +368,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          INCIDENT_TITLE: ${{ github.event.schedule == '17 2 * * *' && 'Nightly checkout contract failure' || 'Checkout canary failure' }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          title='Checkout canary failure'
-          body="The deployed checkout canary failed on ${GITHUB_REF_NAME} at ${RUN_URL}. Review the failed step, preserve cleanup evidence, and assign an owner before closing this incident."
+          title="$INCIDENT_TITLE"
+          body="${INCIDENT_TITLE} on ${GITHUB_REF_NAME} at ${RUN_URL}. Review the failed step, preserve cleanup evidence, and assign an owner before closing this incident."
           issue_number="$(gh issue list --repo "$GH_REPO" --state open --search "$title in:title" \
             --json number,title --jq ".[] | select(.title == \"$title\") | .number" | head -n 1)"
 
