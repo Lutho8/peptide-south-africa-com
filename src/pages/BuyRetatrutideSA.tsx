@@ -126,7 +126,7 @@ export default function BuyRetatrutideSA() {
               </div>
               <div>
                 <h3 className="font-semibold text-foreground mb-1">How do you ship in South Africa?</h3>
-                <p className="text-sm text-muted-foreground">We dispatch from Cape Town via overnight courier. Cold-pack included for temperature-sensitive shipments. ZAR shipping fees — no international surcharges.</p>
+                <p className="text-sm text-muted-foreground">We courier from Cape Town, with delivery in 1–2 business days once payment clears. Cold-pack included for temperature-sensitive shipments. ZAR shipping fees — no international surcharges.</p>
               </div>
               <div>
                 <h3 className="font-semibold text-foreground mb-1">Do I need BAC water?</h3>

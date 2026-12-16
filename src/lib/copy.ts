@@ -45,7 +45,7 @@ export type CopyKey =
 
 const EN: Record<CopyKey, string> = {
   shipping_free: "Free shipping across South Africa on orders over R1,500",
-  shipping_sa_window: "1–3 business days across South Africa",
+  shipping_sa_window: "1–2 business days across South Africa",
   lab_tested: "Independently lab tested",
   purity_99: "≥99% HPLC purity · COA on every batch",
   discreet_packaging: "Discreet, unbranded packaging",
@@ -75,7 +75,7 @@ const EN: Record<CopyKey, string> = {
   country_blocked: "Sorry, we currently only ship within South Africa.",
   contact_support_region:
     "Contact support@peptide-south-africa.com if you're interested in shipping to your region.",
-  local_courier_sa: "Local courier delivery — 1–3 business days",
+  local_courier_sa: "Local courier delivery — 1–2 business days",
   away_from_free: "away from free shipping",
   unlocked_free_shipping: "You've unlocked free shipping!",
   err_required: "This field is required",

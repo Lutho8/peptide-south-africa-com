@@ -235,18 +235,18 @@ export default function ShopPage() {
             </p>
 
             <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap">
-              <Link
-                to="/quiz"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-hero-gradient px-6 py-3 text-sm font-semibold text-primary-foreground shadow-glow transition-all hover:opacity-90 active:scale-95 sm:w-auto"
-              >
-                Open research quiz <ArrowRight className="h-4 w-4" />
-              </Link>
               <a
                 href="#products"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-hero-gradient px-6 py-3 text-sm font-semibold text-primary-foreground shadow-glow transition-all hover:opacity-90 active:scale-95 sm:w-auto"
+              >
+                Browse Compounds <ArrowRight className="h-4 w-4" />
+              </a>
+              <Link
+                to="/quiz"
                 className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-border px-6 py-3 text-sm font-semibold text-foreground transition-all hover:bg-muted sm:w-auto"
               >
-                Browse Compounds
-              </a>
+                Open research quiz
+              </Link>
             </div>
           </div>
 

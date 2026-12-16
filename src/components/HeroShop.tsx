@@ -99,18 +99,24 @@ export default function HeroShop() {
             High-purity research compounds with clear batch documentation, published source reports and nationwide fulfilment.
           </motion.p>
 
-          {/* One clear next step for first-time visitors */}
+          {/* Shop first for ready buyers; the quiz helps everyone else */}
           <motion.div
             initial={reduce ? false : { opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.25 }}
-            className="mx-auto mt-6 flex w-full max-w-md justify-center"
+            className="mx-auto mt-6 flex w-full max-w-md flex-col justify-center gap-3 sm:flex-row"
           >
             <Link
-              to="/quiz"
+              to="/shop"
               className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-hero-gradient px-7 py-3.5 text-base font-bold text-primary-foreground shadow-glow transition-all hover:opacity-90 active:scale-[0.98] sm:w-auto"
             >
-              Use the research quiz <ArrowRight className="h-5 w-5" />
+              Shop <ArrowRight className="h-5 w-5" />
+            </Link>
+            <Link
+              to="/quiz"
+              className="inline-flex min-h-12 w-full items-center justify-center rounded-xl border border-white/50 px-7 py-3.5 text-base font-semibold text-white transition-colors hover:bg-white/10 active:scale-[0.98] sm:w-auto"
+            >
+              Use the research quiz
             </Link>
           </motion.div>
 
@@ -145,7 +151,8 @@ export default function HeroShop() {
               transition={{ duration: 0.5, delay: 0.15 + idx * 0.1 }}
               className="relative overflow-hidden rounded-3xl border border-border bg-card/90 p-5 shadow-card-hover backdrop-blur-xl"
             >
-              <div className="absolute -right-12 -top-12 h-40 w-40 rounded-full bg-primary/20 blur-3xl" />
+              {/* A gradient, not a blur filter: WebKit painted a black block over the headline with blur-3xl here */}
+              <div className="absolute -right-24 -top-24 h-64 w-64 bg-[radial-gradient(closest-side,hsl(var(--primary)/0.2),transparent)]" />
 
               <div className="mb-3 flex flex-wrap items-center gap-2">
                 {p.tag && (

@@ -32,7 +32,7 @@ const PILLARS = [
     icon: Thermometer,
     title: "Cold-Chain Integrity",
     detail:
-      "Lyophilised vials ship from our Cape Town facility in insulated packaging with phase-change gel packs. Same-day dispatch before 14:00 SAST.",
+      "Lyophilised vials ship from our Cape Town facility in insulated packaging with phase-change gel packs. Delivery in 1–2 business days once payment clears.",
     proof: "2–8 °C controlled handoff",
   },
   {
@@ -133,7 +133,7 @@ export default function TrustComplianceSection({ variant = "full", className = "
           <div className="grid grid-cols-2 gap-4 text-center sm:grid-cols-4">
             {[
               { kpi: "Exact", label: "Reported result shown" },
-              { kpi: "<24h", label: "Order → dispatch" },
+              { kpi: "1–2 days", label: "Delivery after payment clears" },
               { kpi: "QR", label: "COA-linked vial labels" },
               { kpi: "POPIA", label: "Compliant data handling" },
             ].map((s) => (

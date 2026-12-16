@@ -202,7 +202,7 @@ export default function EftInstructionsPage() {
               <DetailRow label="Amount" value={formatZAR(amount)} copyValue={amount.toFixed(2)} copyKey="amt" copiedKey={copiedKey} onCopy={copy} />
             </div>
             <p className="mt-4 rounded-md bg-trust/10 px-3 py-2 text-xs font-semibold leading-relaxed text-trust">
-              Bank transfers can take 1–2 business days to clear. We prepare your order for dispatch after we verify the deposit.
+              Bank transfers can take 1–2 business days to clear. We deliver within 1–2 business days after that.
             </p>
           </div>
 
