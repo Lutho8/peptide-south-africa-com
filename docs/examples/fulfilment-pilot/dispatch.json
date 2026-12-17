@@ -1,0 +1,13 @@
+{
+  "schema": "psa-fulfilment-pilot-v1",
+  "handoff_id": "7aba35f8-fc89-4ab9-a170-4de586aff58d",
+  "order_reference": "TEST-PSA-001",
+  "event_id": "TEST-EVENT-001",
+  "occurred_at": "2026-12-05T14:00:00+02:00",
+  "status": "dispatched",
+  "carrier": "The Courier Guy",
+  "waybill": "TEST-WAYBILL-001",
+  "packed_lines": [
+    {"line": 1, "quantity": 2, "lot": "TEST-LOT-001"}
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "f330464f-2dff-40ef-9273-22c6f0562ee8",
+  "public_ref": "TEST-PSA-001",
+  "status": "paid",
+  "approved_for_partner": true,
+  "shipment": {
+    "id": "7aba35f8-fc89-4ab9-a170-4de586aff58d",
+    "web_order_id": "f330464f-2dff-40ef-9273-22c6f0562ee8",
+    "status": "pending_pick",
+    "packing_profile": "insulated"
+  },
+  "order_items": [
+    {"kind": "item", "sku": "TEST-EMPTY-PACK", "variantLabel": "Single", "quantity": 2}
+  ]
+}
