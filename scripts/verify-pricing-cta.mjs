@@ -91,7 +91,7 @@ async function run(viewport, label) {
   const checkoutCopy = await page.locator("body").innerText();
   assert(checkoutCopy.includes("Pay directly from your banking app"), `${label}: banking-app wording missing`);
   assert(checkoutCopy.includes("no card fees"), `${label}: no-card-fees wording missing`);
-  assert(await page.getByRole("checkbox").count() === 2, `${label}: checkout must show one required and one optional consent checkbox`);
+  assert(await page.getByRole("checkbox").count() === 1, `${label}: checkout must show exactly one Research Access Policy checkbox`);
   assert(!/PayFast|Visa|Mastercard|SnapScan|Zapper|Mobicred|Masterpass/.test(checkoutCopy), `${label}: legacy payment language present`);
   await page.screenshot({ path: `${outputDir}/checkout-${label}.png`, fullPage: true });
 

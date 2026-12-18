@@ -151,7 +151,7 @@ for (const [name,viewport] of [['desktop',{width:1440,height:1000}],['mobile',{w
    await page.getByLabel('Province',{exact:true}).selectOption('Western Cape');
    const submit = page.getByRole('button',{name:/Place order/i});
    await submit.tap();
-   await expect(page.getByRole('alert').filter({hasText:'Confirm the research purchase acknowledgement'})).toBeVisible();
+   await expect(page.getByRole('alert').filter({hasText:'Tick the box to agree to the Research Access Policy'})).toBeVisible();
    const acknowledgement = page.getByRole('checkbox').first();
    await expect(acknowledgement).toBeFocused();
    assert.equal(submissions,0);
