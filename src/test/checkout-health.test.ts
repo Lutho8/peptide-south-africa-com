@@ -2,6 +2,17 @@ import fs from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import handler from "../../api/checkout-health";
 
+const db = vi.hoisted(() => ({ orders: [] as { id: string }[], issued: [] as { order_id: string }[] }));
+vi.mock("@supabase/supabase-js", () => ({
+  createClient: () => ({
+    from: (table: string) => {
+      const result = table === "orders" ? { data: db.orders, error: null } : { data: db.issued, error: null };
+      const query = { select: () => query, gte: () => query, lte: () => query, in: () => Promise.resolve(result), then: (resolve: (value: unknown) => unknown) => resolve(result) };
+      return query;
+    },
+  }),
+}));
+
 describe("checkout health check", () => {
   beforeEach(() => {
     vi.stubEnv("SUPABASE_URL", "https://example.supabase.co");
@@ -34,6 +45,17 @@ describe("checkout health check", () => {
     const response = await handler();
     expect(response.status).toBe(503);
     expect(await response.json()).toMatchObject({ ok: false, stage: "eft_settlement", code: "AUTH_REQUIRED" });
+  });
+
+  it("fails when a real order never received EFT instructions", async () => {
+    reply(400, { code: "BAD_REQUEST" });
+    db.orders = [{ id: "a" }, { id: "b" }];
+    db.issued = [{ order_id: "a" }];
+    const response = await handler();
+    db.orders = [];
+    db.issued = [];
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ ok: false, stage: "real_orders_without_eft_instructions", count: 1 });
   });
 
   it("never returns credentials", async () => {
