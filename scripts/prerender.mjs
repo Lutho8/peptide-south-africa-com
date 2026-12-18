@@ -39,6 +39,7 @@ const staticRoutes = [
   "/testing",
   "/reviews",
   "/shipping",
+  "/research-access-policy",
   "/refund",
   "/terms",
   "/privacy",
