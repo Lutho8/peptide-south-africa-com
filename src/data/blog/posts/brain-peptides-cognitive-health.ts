@@ -2,75 +2,173 @@ import type { BlogPost } from "../types";
 
 export const post: BlogPost = {
   slug: "brain-peptides-cognitive-health",
-  title: "Brain Peptides Explained: What the Research Actually Shows",
-  metaTitle: "Brain Peptides Guide — Cerebrolysin, Semax, Selank, Dihexa & More",
-  metaDescription: "Cerebrolysin, Semax, Selank, Dihexa, P21, and FGL are the six neuropeptides everyone's talking about for brain health. Here's what's proven, what's promising, and what's still a mouse study.",
-  keyword: "brain peptides",
+  title: "Brain peptide research map",
+  metaTitle: "Brain peptide research map: Cerebrolysin, Semax and Selank",
+  metaDescription: "Compare six compounds by study type, brain exposure and human outcomes, with study limitations and a guide to checking medicine registration in South Africa.",
+  keyword: "brain peptide research",
   publishedAt: "2026-08-06",
-  updatedAt: "2026-08-06",
-  readingMinutes: 8,
+  updatedAt: "2026-12-18",
+  readingMinutes: 4,
   category: "Clinical Research",
   hero: {
-    eyebrow: "Cognitive health",
-    summary: "Six neuropeptides keep coming up in brain-health discussions. Here's how to tell which ones actually reach the brain and do something once they're there.",
+    eyebrow: "Research map",
+    summary: "Which studies measured brain exposure, which measured patient outcomes, and what can each tell us?"
   },
   body: [
-    { type: "p", text: "Neuropeptides for brain health are having a moment — Cerebrolysin, Semax, Selank, Dihexa, P21, and FGL are the six names that keep coming up. Before getting excited about any of them, three questions matter, in order: does the molecule actually reach the brain, is there documented evidence it does something useful once it's there, and what's its current regulatory status." },
-    { type: "h2", text: "The real bottleneck: the blood-brain barrier" },
-    { type: "p", text: "The blood-brain barrier is built from tightly sealed endothelial cells lining the brain's capillaries, and it's extremely good at blocking most therapeutic molecules by design. Only small, fat-soluble molecules under roughly 400-500 daltons cross it passively — a threshold that rules out more than 98% of small-molecule drugs and essentially all biologics in their native form." },
-    { type: "p", text: "That's why intranasal delivery shows up so often with these compounds — it reaches the CNS via the olfactory and trigeminal nerves, largely bypassing the bloodstream and the barrier. It's genuinely useful, but technique-sensitive: incorrect head angle, spray placement, or a hard inhale sends the dose down the throat instead of into the nasal cavity where it can be absorbed." },
-    { type: "h2", text: "Cerebrolysin" },
-    { type: "p", text: "A mixture of low-molecular-weight peptide fragments extracted from porcine brain protein, in clinical use since the 1970s and approved in roughly 45 countries (not the US). Given by IV or IM, not intranasally. The evidence is genuinely mixed by indication:" },
     {
-      type: "ul",
-      items: [
-        "<strong>Acute ischemic stroke:</strong> a 2023 Cochrane review of 7 trials, 1,773 patients, found no survival benefit and a signal toward more non-fatal serious adverse events.<sup>1</sup>",
-        "<strong>Stroke rehabilitation:</strong> the CARS trial found a large effect on upper-limb motor recovery at 90 days — flagged by its own authors as exploratory.<sup>2</sup>",
-        "<strong>TBI:</strong> the CAPTAIN trial series missed its primary endpoint individually, but a pooled analysis (185 patients) found benefit at 30 and 90 days.<sup>3</sup>",
-        "<strong>Vascular dementia:</strong> improved cognition with no safety signal, but insufficient evidence to recommend routine use per Cochrane.<sup>4</sup>",
-      ],
+      type: "p",
+      text: "What do studies of Cerebrolysin, Semax and Selank actually measure? Cerebrolysin has human stroke studies that answer different questions about survival and recovery. A frequently cited Semax experiment measured changes in rat brain tissue. A small Selank study measured symptoms in people. Reading these results side by side shows why the preparation, species and outcome belong in any summary. <a class=\"underline\" href=\"https://pubmed.ncbi.nlm.nih.gov/37818733/\">Cochrane review</a> · <a class=\"underline\" href=\"https://pubmed.ncbi.nlm.nih.gov/16996037/\">Semax experiment</a> · <a class=\"underline\" href=\"https://pubmed.ncbi.nlm.nih.gov/18454096/\">Selank comparison</a>"
     },
-    { type: "h2", text: "Semax" },
-    { type: "p", text: "A synthetic seven-amino-acid ACTH analog developed in Russia in the 1980s for stroke recovery, since expanded to cognitive support, anxiety, and neuroprotection in Russian clinical practice. Animal studies show a single dose measurably raising hippocampal BDNF and TrkB, with improved learning task performance.<sup>5</sup> Anecdotally, effects are often noticed within days rather than weeks — unusual for this category." },
-    { type: "callout", title: "Regulatory update — July 2026", text: "The FDA's Pharmacy Compounding Advisory Committee voted to recommend Semax for the 503A Bulk Drug Substances List. This is an advisory recommendation only; formal FDA rulemaking, which typically takes many months, hasn't occurred yet." },
-    { type: "h2", text: "Selank" },
-    { type: "p", text: "Semax's sibling compound, built from tuftsin rather than ACTH, and fully approved in Russia as a prescription intranasal product. Its niche is anxiety, mild depression, and asthenia rather than stroke recovery. The most cited comparison pitted Selank against the benzodiazepine medazepam for generalized anxiety and found comparable relief without sedation, dependency risk, or cognitive dulling.<sup>6</sup>" },
-    { type: "h2", text: "Dihexa (and successors ATH-1017, ATH-1105)" },
-    { type: "p", text: "Dihexa was engineered at Washington State University in the 2010s as a stabilized angiotensin IV analog designed to cross the blood-brain barrier, but never progressed past mouse studies due to poor pharmacokinetics. Its redesign, ATH-1017 (fosgonimeton), reached human Alzheimer's Phase 3 trials with clean Phase 1 safety data, but the program was discontinued after Phase 3 failed to slow cognitive decline. A second redesign, ATH-1105, is in earlier development with positive Phase 1 results, now targeting ALS instead.<sup>7</sup>" },
-    { type: "p", text: "Dihexa is scheduled for review at the FDA's next PCAC meeting, expected before the end of February 2027, alongside several other peptides under consideration for the 503A list." },
-    { type: "h2", text: "P21" },
-    { type: "p", text: "A small peptide derived from ciliary neurotrophic factor (CNTF), designed for oral dosing and blood-brain barrier permeability, with a mechanism broadly overlapping Cerebrolysin's multi-pathway approach. Published evidence is currently limited to mouse models — no human clinical data yet.<sup>8</sup>" },
-    { type: "h2", text: "FGL" },
-    { type: "p", text: "A 15-amino-acid peptide from the University of Copenhagen, isolating the FGFR1-activating region of NCAM (neural cell adhesion molecule). In animal studies, FGL given after learning tasks produced durable memory improvement, alongside anti-inflammatory effects — calming microglial activation in aged rats and promoting remyelination after stroke in other models.<sup>9</sup> Human Phase 1 safety data was published in 2007 and looked clean, but no Phase 2 or 3 efficacy trials have followed since." },
-    { type: "h2", text: "What this means practically" },
     {
-      type: "ul",
-      items: [
-        "Delivery method matters as much as the molecule — which is why so many of these are dosed intranasally, and why technique affects outcomes",
-        "Animal and cell-model evidence isn't the same as human clinical evidence — P21 and FGL in particular have compelling mechanisms but little to no human trial data",
-        "Regulatory status is moving, but a favorable advisory vote isn't an approval, and none of these six are FDA-approved drugs for the uses discussed here",
-        "\"Neurotrophic\" and \"neuroprotective\" cover genuinely different mechanisms — BDNF upregulation, anti-inflammatory signaling, synaptic growth factors — worth distinguishing rather than treating as interchangeable",
-      ],
+      type: "h2",
+      text: "Does it reach the brain?"
     },
-    { type: "callout", title: "Before starting anything", text: "Talk to a healthcare provider familiar with peptide therapy who can weigh your specific health history and goals. This article is educational, not a protocol." },
+    {
+      type: "p",
+      text: "The strongest answer would identify the compound or active components, the sample measured, the concentration and the time of measurement. A change in a brain protein can show a biological response without telling us how much intact compound arrived. In the Semax experiment, researchers measured BDNF and its receptor system in the rat hippocampus. The Selank comparison measured symptoms and a blood marker. Neither paper establishes exposure in the human brain for the PSA laboratory material. For Cerebrolysin, even the identity question is more complex because the clinical preparation is a mixture. <a class=\"underline\" href=\"https://pubmed.ncbi.nlm.nih.gov/16996037/\">Semax</a> · <a class=\"underline\" href=\"https://pubmed.ncbi.nlm.nih.gov/18454096/\">Selank</a> · <a class=\"underline\" href=\"https://pubmed.ncbi.nlm.nih.gov/37818733/\">Cerebrolysin review</a>"
+    },
+    {
+      type: "h2",
+      text: "What evidence is there that it works?"
+    },
+    {
+      type: "h3",
+      text: "Cerebrolysin clinical preparation"
+    },
+    {
+      type: "p",
+      text: "An exploratory rehabilitation trial reported better arm function after stroke. A Cochrane review of acute ischaemic stroke found probably no reduction in deaths with Cerebrolysin or similar preparations and a possible increase in non-fatal serious adverse events with Cerebrolysin. Arm function during rehabilitation and survival after acute stroke are different outcomes. Neither finding establishes equivalence with a PSA vial. <a class=\"underline\" href=\"https://pubmed.ncbi.nlm.nih.gov/26564102/\">Rehabilitation trial</a> · <a class=\"underline\" href=\"https://pubmed.ncbi.nlm.nih.gov/37818733/\">Acute stroke review</a>"
+    },
+    {
+      type: "h3",
+      text: "Semax"
+    },
+    {
+      type: "p",
+      text: "A rat study found changes in hippocampal BDNF signalling. A human acute-stroke paper also investigated inflammatory markers. A molecular response does not establish improved memory in people. The human paper does not substantiate a general cognition claim. <a class=\"underline\" href=\"https://pubmed.ncbi.nlm.nih.gov/16996037/\">Animal study</a> · <a class=\"underline\" href=\"https://pubmed.ncbi.nlm.nih.gov/10358912/\">Human study</a>"
+    },
+    {
+      type: "h3",
+      text: "Selank"
+    },
+    {
+      type: "p",
+      text: "A study of 62 patients compared Selank with medazepam and reported similar changes on anxiety scales. One small active-comparator study cannot establish equivalent effectiveness, long-term safety or benefit for other populations. <a class=\"underline\" href=\"https://pubmed.ncbi.nlm.nih.gov/18454096/\">Clinical comparison</a>"
+    },
+    {
+      type: "h3",
+      text: "Dihexa"
+    },
+    {
+      type: "p",
+      text: "A rat study reported changes in maze performance and synaptic measures. The journal published an expression of concern about this paper. Its findings warrant caution even at the animal-evidence level. <a class=\"underline\" href=\"https://pubmed.ncbi.nlm.nih.gov/23055539/\">Study</a> · <a class=\"underline\" href=\"https://pubmed.ncbi.nlm.nih.gov/34551989/\">Journal notice</a>"
+    },
+    {
+      type: "h3",
+      text: "P021"
+    },
+    {
+      type: "p",
+      text: "Researchers reported changes in cognition and markers of pathology in a transgenic mouse model of Alzheimer’s disease. The paper identifies the compound as P021. Results in this genetically engineered model do not establish benefit in people. <a class=\"underline\" href=\"https://pubmed.ncbi.nlm.nih.gov/25046994/\">Mouse study</a>"
+    },
+    {
+      type: "h3",
+      text: "FGL family"
+    },
+    {
+      type: "p",
+      text: "Researchers examined synapse formation and memory in preclinical work. A small healthy-volunteer study examined tolerability and pharmacokinetics of an FGL preparation. An early human exposure study cannot answer whether patients experience clinical benefit. Check which preparation each paper used. <a class=\"underline\" href=\"https://pubmed.ncbi.nlm.nih.gov/15115815/\">Preclinical study</a> · <a class=\"underline\" href=\"https://pubmed.ncbi.nlm.nih.gov/17375985/\">Volunteer study</a>"
+    },
+    {
+      type: "h2",
+      text: "What is its regulatory status in South Africa?"
+    },
+    {
+      type: "p",
+      text: "Registration attaches to a specific product. To check a claim, match the product name, active ingredient, formulation and registration holder against SAHPRA’s records. An overseas trial or an overseas committee vote does not establish South African registration. This review has not verified a South African medicines registration for any PSA vial discussed here. PSA’s access policy limits its products to lawful laboratory research and excludes human and animal use. <a class=\"underline\" href=\"https://www.sahpra.org.za/registered-health-products/\">SAHPRA registered health products</a> · <a class=\"underline\" href=\"https://www.peptide-south-africa.com/research-access-policy\">PSA Research Access Policy</a>"
+    },
+    {
+      type: "p",
+      text: "About this map. This is a selected literature review, prompted by Jesse Morse’s overview. Evidence descriptions refer to the linked study and outcome. They are editorial descriptions, except where a certainty rating is explicitly attributed to Cochrane. Read the study record to check the preparation, comparator and endpoint. <a class=\"underline\" href=\"https://x.com/drjessemorse/status/2081460400705654891\">Original commentary</a>"
+    },
+    {
+      type: "callout",
+      title: "Correction · 18 December 2026",
+      text: "We removed a claim about Semax and stroke mortality because the cited reference did not support it. The Dihexa entry now links to the journal’s expression of concern."
+    }
   ],
   citations: [
-    { id: "1", label: "Ziganshina LE, Abakumova T, Nurkhametova D, Ivanchenko K. Cerebrolysin for acute ischaemic stroke. Cochrane Database Syst Rev. 2023.", url: "https://pubmed.ncbi.nlm.nih.gov/37818733/" },
-    { id: "2", label: "Muresanu DF, Heiss WD, Hoemberg V, et al. Cerebrolysin and Recovery After Stroke (CARS). Stroke. 2016.", url: "https://pubmed.ncbi.nlm.nih.gov/26564102/" },
-    { id: "3", label: "Vester JC, Buzoianu AD, Florian SI, et al. Cerebrolysin after moderate to severe TBI: CAPTAIN trial series meta-analysis. Neurol Sci. 2021.", url: "https://pubmed.ncbi.nlm.nih.gov/33620612/" },
-    { id: "4", label: "Cui S, Chen N, Yang M, et al. Cerebrolysin for vascular dementia. Cochrane Database Syst Rev. 2019.", url: "https://pubmed.ncbi.nlm.nih.gov/31710397/" },
-    { id: "5", label: "Dolotov OV, Karpenko EA, Inozemtseva LS, et al. Semax regulates BDNF and trkB expression in the rat hippocampus. Brain Res. 2006.", url: "https://pubmed.ncbi.nlm.nih.gov/16996037/" },
-    { id: "6", label: "Zozulia AA, Neznamov GG, Siuniakov TS, et al. Efficacy of Selank in generalized anxiety disorder and neurasthenia. Zh Nevrol Psikhiatr. 2008." , url: "https://pubmed.ncbi.nlm.nih.gov/?term=Zozulia+Selank+anxiety+neurasthenia" },
-    { id: "7", label: "Wright JW, Harding JW. The Brain HGF/c-Met Receptor System: A New Target for Alzheimer's Disease. J Alzheimers Dis. 2015.", url: "https://pubmed.ncbi.nlm.nih.gov/25649658/" },
-    { id: "8", label: "Kazim SF, Blanchard J, Dai CL, et al. Disease modifying effect of a neurotrophic peptidergic compound in a mouse model of Alzheimer's disease. Neurobiol Dis. 2014.", url: "https://pubmed.ncbi.nlm.nih.gov/25046994/" },
-    { id: "9", label: "Cambon K, Hansen SM, Venero C, et al. A synthetic NCAM mimetic peptide promotes synaptogenesis and memory consolidation. J Neurosci. 2004." , url: "https://pubmed.ncbi.nlm.nih.gov/?term=Cambon+FGL+synaptogenesis+memory+consolidation" },
+    {
+      id: "1",
+      label: "Acute stroke review",
+      url: "https://pubmed.ncbi.nlm.nih.gov/37818733/"
+    },
+    {
+      id: "2",
+      label: "Animal study",
+      url: "https://pubmed.ncbi.nlm.nih.gov/16996037/"
+    },
+    {
+      id: "3",
+      label: "Clinical comparison",
+      url: "https://pubmed.ncbi.nlm.nih.gov/18454096/"
+    },
+    {
+      id: "4",
+      label: "Rehabilitation trial",
+      url: "https://pubmed.ncbi.nlm.nih.gov/26564102/"
+    },
+    {
+      id: "5",
+      label: "Human study",
+      url: "https://pubmed.ncbi.nlm.nih.gov/10358912/"
+    },
+    {
+      id: "6",
+      label: "Study",
+      url: "https://pubmed.ncbi.nlm.nih.gov/23055539/"
+    },
+    {
+      id: "7",
+      label: "Journal notice",
+      url: "https://pubmed.ncbi.nlm.nih.gov/34551989/"
+    },
+    {
+      id: "8",
+      label: "Mouse study",
+      url: "https://pubmed.ncbi.nlm.nih.gov/25046994/"
+    },
+    {
+      id: "9",
+      label: "Preclinical study",
+      url: "https://pubmed.ncbi.nlm.nih.gov/15115815/"
+    },
+    {
+      id: "10",
+      label: "Volunteer study",
+      url: "https://pubmed.ncbi.nlm.nih.gov/17375985/"
+    },
+    {
+      id: "11",
+      label: "SAHPRA registered health products",
+      url: "https://www.sahpra.org.za/registered-health-products/"
+    },
+    {
+      id: "12",
+      label: "PSA Research Access Policy",
+      url: "https://www.peptide-south-africa.com/research-access-policy"
+    },
+    {
+      id: "13",
+      label: "Original commentary",
+      url: "https://x.com/drjessemorse/status/2081460400705654891"
+    }
   ],
-  faqs: [
-    { q: "Are any of these six peptides FDA-approved?", a: "No. None of Cerebrolysin, Semax, Selank, Dihexa, P21, or FGL is an FDA-approved drug in the US. Cerebrolysin is approved in roughly 45 other countries. Semax received a favorable, non-binding PCAC recommendation in July 2026 for the 503A compounding list." },
-    { q: "Which has the strongest human clinical evidence?", a: "Cerebrolysin has the largest human trial base, including multiple Cochrane reviews, though findings are mixed by condition. Semax and Selank have substantial Russian clinical literature. Dihexa's successor ATH-1017 completed Phase 3 trials (unsuccessfully). P21 and FGL remain largely preclinical." },
-    { q: "Why is intranasal delivery used for so many of these?", a: "It reaches the brain via the olfactory and trigeminal nerve pathways, bypassing the blood-brain barrier that blocks most other routes. Technique matters — incorrect spray angle or timing significantly reduces how much reaches the brain versus being swallowed." },
-    { q: "What's happening with Dihexa's regulatory status?", a: "Dihexa is scheduled for review at the FDA's next PCAC meeting, expected before the end of February 2027, alongside other peptides under consideration for the 503A Bulks List." },
-  ],
-  cta: "club",
-  related: ["cjc-1295-ipamorelin-protocol", "research-peptides-cape-town", "peptide-vial-shelf-life-storage"],
+  faqs: [],
+  cta: "none",
+  related: [
+    "cerebrolysin-peptide-research-south-africa",
+    "semax-peptide-research-south-africa",
+    "selank-peptide-research-south-africa"
+  ]
 };

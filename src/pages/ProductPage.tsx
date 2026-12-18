@@ -1,3 +1,4 @@
+import { productResearch } from "@/data/productResearch";
 import { BAC_SLUG, DISCOUNT_POLICY, DELIVERY_NOTICE } from "../../supabase/functions/_shared/catalog-release";
 import { useNavigate, useParams, Link } from "react-router-dom";
 import { ArrowLeft, CheckCircle, Shield, Truck, Star, Repeat, Zap } from "lucide-react";
@@ -94,6 +95,7 @@ export default function ProductPage() {
     selectedVariantMeta?.pack && selectedVariantMeta.pack > 1
       ? singleVialPrice * selectedVariantMeta.pack - selectedVariantMeta.price
       : undefined;
+  const research = productResearch[product.slug];
   const productCoas = getCoasForProduct(product.slug);
   const primaryCoa = productCoas[0];
   const productMedia = [
@@ -459,6 +461,21 @@ export default function ProductPage() {
           </div>
         </div>
       </section>
+
+      {research && (
+        <section className="container pb-10" aria-labelledby="published-research">
+          <div className="rounded-2xl border border-border p-6 sm:p-8">
+            <h2 id="published-research" className="font-display text-2xl font-bold">What the published research says</h2>
+            <p className="mt-3 font-semibold">{research.label}</p>
+            <p className="mt-2 max-w-prose text-muted-foreground">{research.summary}</p>
+            <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-3">
+              {research.sources.map(({ href, label }) => (
+                <li key={href}><a className="text-primary underline" href={href}>{label}</a></li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       {/* Research Disclaimer */}
       <section className="border-t border-border py-8">
