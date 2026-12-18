@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
-import { verifyGuestTrackingToken } from './_shared/guestTracking.js';
+import { verifyGuestTrackingTokenWithAnySecret } from './_shared/guestTracking.js';
 import { readJsonBody } from './_shared/readJsonBody.js';
 
 export const config = { runtime: 'edge' };
@@ -31,7 +31,7 @@ export default async function handler(request: Request): Promise<Response> {
   let orderId: string | null = null;
   let ownerId: string | null = null;
   if (typeof body?.token === 'string' && body.token.length < 300) {
-    orderId = await verifyGuestTrackingToken(body.token, key);
+    orderId = await verifyGuestTrackingTokenWithAnySecret(body.token, process.env);
   } else if (typeof body?.orderId === 'string' && /^[0-9a-f-]{36}$/i.test(body.orderId)) {
     const bearer = request.headers.get('authorization')?.match(/^Bearer (\S+)$/i)?.[1];
     if (bearer) {

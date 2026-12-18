@@ -28,3 +28,22 @@ export async function verifyGuestTrackingToken(token: string, secret: string, no
     return valid ? parts[1] : null;
   } catch { return null; }
 }
+
+/**
+ * Tracking links are signed with GUEST_TRACKING_SECRET once it is set, so they
+ * no longer depend on the Supabase service key. Links signed earlier with the
+ * service key keep working through LEGACY_GUEST_TRACKING_SECRET (the old key)
+ * or the current service key, until they expire after 90 days.
+ */
+export function trackingSigningSecret(env: Record<string, string | undefined>): string {
+  return env.GUEST_TRACKING_SECRET || env.SUPABASE_SERVICE_ROLE_KEY || '';
+}
+export async function verifyGuestTrackingTokenWithAnySecret(token: string, env: Record<string, string | undefined>, now = Date.now()): Promise<string | null> {
+  const secrets = [env.GUEST_TRACKING_SECRET, env.LEGACY_GUEST_TRACKING_SECRET, env.SUPABASE_SERVICE_ROLE_KEY]
+    .filter((secret, index, all): secret is string => !!secret && secret.length >= 32 && all.indexOf(secret) === index);
+  for (const secret of secrets) {
+    const orderId = await verifyGuestTrackingToken(token, secret, now);
+    if (orderId) return orderId;
+  }
+  return null;
+}
