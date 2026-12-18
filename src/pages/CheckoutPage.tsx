@@ -13,6 +13,7 @@ import { formatZAR } from "@/lib/price";
 import { buildWhatsAppUrl } from "@/lib/contact";
 import { VIAL_TEST_ID, vialTileFrameClasses, vialAccentBarSmClasses } from "@/lib/vialDesign";
 import {
+  CHECKOUT_CONSENT_STATEMENTS,
   CHECKOUT_POLICY_VERSION,
 } from "../../supabase/functions/_shared/checkout-consent";
 import {
@@ -62,6 +63,7 @@ export default function CheckoutPage() {
         ...(!versionMatches ? {
           researchPurchaseAcknowledged: false,
           marketingConsent: false,
+          whatsappConsent: false,
         } : {}),
         consentPolicyVersion: CHECKOUT_POLICY_VERSION,
         email: parsed.email || user?.email || "",
@@ -149,6 +151,7 @@ export default function CheckoutPage() {
           ...form,
           researchPurchaseAcknowledged: false,
           marketingConsent: false,
+          whatsappConsent: false,
         }));
       } catch {
         /* storage unavailable */
@@ -306,6 +309,18 @@ export default function CheckoutPage() {
                     Tick the box to agree to the Research Access Policy.
                   </p>
                 )}
+                <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-lg border border-border bg-background p-3.5">
+                  <input
+                    type="checkbox"
+                    checked={form.whatsappConsent}
+                    onChange={(event) => setField("whatsappConsent", event.target.checked)}
+                    data-testid="whatsapp-optin-tick"
+                    className="h-5 w-5 shrink-0 accent-primary"
+                  />
+                  <span className="text-xs leading-relaxed text-foreground">
+                    Optional: {CHECKOUT_CONSENT_STATEMENTS.whatsapp}
+                  </span>
+                </label>
               </section>
 
               <section className="rounded-lg border border-border bg-card p-4 sm:p-6">

@@ -28,6 +28,7 @@ export type CheckoutForm = {
   postalCode: string;
   researchPurchaseAcknowledged: boolean;
   marketingConsent: boolean;
+  whatsappConsent: boolean;
   consentPolicyVersion: string;
 };
 
@@ -51,6 +52,7 @@ export const saSchema = z.object({
     ),
   researchPurchaseAcknowledged: z.literal(true, { errorMap: () => ({ message: "err_consent_required" }) }),
   marketingConsent: z.boolean(),
+  whatsappConsent: z.boolean(),
   consentPolicyVersion: z.literal(CHECKOUT_POLICY_VERSION),
 });
 
