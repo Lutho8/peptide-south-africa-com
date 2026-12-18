@@ -46,6 +46,7 @@ const staticEntries: SitemapEntry[] = [
   { path: "/impressum", changefreq: "yearly", priority: "0.4" },
   { path: "/faq", changefreq: "monthly", priority: "0.7" },
   { path: "/shipping", changefreq: "yearly", priority: "0.4" },
+  { path: "/research-access-policy", changefreq: "yearly", priority: "0.3" },
   { path: "/refund", changefreq: "yearly", priority: "0.4" },
   { path: "/terms", changefreq: "yearly", priority: "0.3" },
   { path: "/privacy", changefreq: "yearly", priority: "0.3" },

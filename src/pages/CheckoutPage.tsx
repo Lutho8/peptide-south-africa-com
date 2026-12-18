@@ -13,7 +13,6 @@ import { formatZAR } from "@/lib/price";
 import { buildWhatsAppUrl } from "@/lib/contact";
 import { VIAL_TEST_ID, vialTileFrameClasses, vialAccentBarSmClasses } from "@/lib/vialDesign";
 import {
-  CHECKOUT_CONSENT_STATEMENTS,
   CHECKOUT_POLICY_VERSION,
 } from "../../supabase/functions/_shared/checkout-consent";
 import {
@@ -283,49 +282,30 @@ export default function CheckoutPage() {
 
               <section className="rounded-lg border border-border bg-card p-4 sm:p-6">
                 <h2 className="flex items-center gap-2 font-display text-base font-semibold text-foreground">
-                  3. Research purchase acknowledgement
+                  3. Research Access Policy
                 </h2>
-                <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                  Please confirm these purchase terms to continue. Marketing updates are optional.
-                </p>
-                <div className="mt-4 space-y-3">
-                  <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border bg-background p-3.5">
-                    <input
-                      type="checkbox"
-                      checked={form.researchPurchaseAcknowledged}
-                      onChange={(event) => setField("researchPurchaseAcknowledged", event.target.checked)}
-                      aria-invalid={!!errors.researchPurchaseAcknowledged}
-                      className="h-5 w-5 shrink-0 accent-primary"
-                    />
-                    <span className="space-y-2 text-xs leading-relaxed text-foreground">
-                      <span className="block">{CHECKOUT_CONSENT_STATEMENTS.age}</span>
-                      <span className="block">{CHECKOUT_CONSENT_STATEMENTS.researchUse}</span>
-                      <span className="block">{CHECKOUT_CONSENT_STATEMENTS.nonHumanUse}</span>
-                      <span className="block">{CHECKOUT_CONSENT_STATEMENTS.reportScope}</span>
-                    </span>
-                  </label>
-                </div>
+                <label className="mt-4 flex cursor-pointer items-start gap-3 rounded-lg border border-border bg-background p-3.5">
+                  <input
+                    type="checkbox"
+                    checked={form.researchPurchaseAcknowledged}
+                    onChange={(event) => setField("researchPurchaseAcknowledged", event.target.checked)}
+                    aria-invalid={!!errors.researchPurchaseAcknowledged}
+                    data-testid="research-access-tick"
+                    className="h-5 w-5 shrink-0 accent-primary"
+                  />
+                  <span className="text-sm leading-relaxed text-foreground">
+                    I am 18 or older and agree to the{" "}
+                    <Link to="/research-access-policy" target="_blank" rel="noopener" className="font-medium text-primary underline underline-offset-2">
+                      Research Access Policy
+                    </Link>
+                    : these products are for lawful laboratory research only, not for human or animal use.
+                  </span>
+                </label>
                 {errors.researchPurchaseAcknowledged && (
                   <p role="alert" className="mt-3 text-xs font-medium text-destructive">
-                    Confirm the research purchase acknowledgement to continue.
+                    Tick the box to agree to the Research Access Policy.
                   </p>
                 )}
-
-                <div className="mt-5 border-t border-border pt-4">
-                  <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                    Optional marketing consent
-                  </p>
-                  <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-primary/20 bg-primary/5 p-3.5">
-                    <input
-                      type="checkbox"
-                      checked={form.marketingConsent}
-                      onChange={(event) => setField("marketingConsent", event.target.checked)}
-                      className="h-5 w-5 shrink-0 accent-primary"
-                    />
-                    <span className="text-xs leading-relaxed text-foreground">{CHECKOUT_CONSENT_STATEMENTS.marketing}</span>
-                  </label>
-                </div>
-
               </section>
 
               <section className="rounded-lg border border-border bg-card p-4 sm:p-6">
