@@ -1,0 +1,49 @@
+name: Founder isolated verification
+on:
+  push:
+    branches: [psa/founder-config-check-20261215]
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node --test scripts/psa-founder-sync.test.mjs
+      - run: npx --no-install vitest run src/test/store-catalogue.test.ts
+  identity:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    timeout-minutes: 2
+    steps:
+      - name: Verify GitHub issuer and signature without contacting the store
+        run: |
+          node --input-type=module <<'JS'
+          import { createPublicKey, verify } from 'node:crypto';
+          import assert from 'node:assert/strict';
+          const u = new URL(process.env.ACTIONS_ID_TOKEN_REQUEST_URL);
+          assert.ok(u.protocol==='https:' && u.hostname.endsWith('.actions.githubusercontent.com'));
+          u.searchParams.set('audience','psa-founder-store');
+          const response = await fetch(u,{headers:{Authorization:'Bearer '+process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN},redirect:'error'});
+          if(!response.ok) throw Error('Identity request failed');
+          const {value} = await response.json();
+          const [h,p,s]=value.split('.');
+          const parse=part=>JSON.parse(Buffer.from(part,'base64url'));
+          const header=parse(h),claims=parse(p);
+          const url='https://token.actions.githubusercontent.com/.well-known/jwks';
+          const {keys}=await (await fetch(url,{redirect:'error'})).json();
+          const key=createPublicKey({key:keys.find(k=>k.kid===header.kid),format:'jwk'});
+          assert.ok(header.alg==='RS256' && verify('sha256',Buffer.from(h+'.'+p),key,Buffer.from(s,'base64url')));
+          assert.ok(claims.iss==='https://token.actions.githubusercontent.com' && claims.aud==='psa-founder-store');
+          assert.ok(claims.repository_id==='1248593271' && claims.repository_owner_id==='216901634');
+          assert.ok(claims.runner_environment==='github-hosted' && claims.workflow_ref.endsWith('@refs/heads/psa/founder-config-check-20261215'));
+          console.log('Verified GitHub signature, audience, repository, runner and isolated branch identity');
+          JS
