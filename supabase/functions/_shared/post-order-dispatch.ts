@@ -171,7 +171,7 @@ export async function dispatchDueTouchpoints(
       // ---- WhatsApp
       if (whatsappAllowed) {
         const config = whatsAppConfig(env, row.touchpoint);
-        if (!config.ok) {
+        if ('reason' in config) {
           whatsapp = { status: 'disabled', reason: config.reason };
         } else {
           const link = await whatsappLink(row, ctx, linkSecret, now);

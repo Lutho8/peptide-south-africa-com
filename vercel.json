@@ -14,6 +14,7 @@
     { "source": "/checkout/:path*", "destination": "/index.html" },
     { "source": "/order/:id", "destination": "/index.html" },
     { "source": "/track-order", "destination": "/index.html" },
+    { "source": "/supply-check", "destination": "/index.html" },
     { "source": "/account", "destination": "/index.html" },
     { "source": "/auth", "destination": "/index.html" },
     { "source": "/affiliate/dashboard", "destination": "/index.html" },
@@ -36,6 +37,10 @@
     {
       "source": "/track-order/:path*",
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }]
+    },
+    {
+      "source": "/supply-check",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive" }, { "key": "Referrer-Policy", "value": "no-referrer" }]
     },
     {
       "source": "/account/:path*",

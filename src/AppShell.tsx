@@ -61,6 +61,7 @@ const CheckoutCancelPage = lazy(() => import("@/pages/CheckoutCancelPage"));
 const OrderStatusPage = lazy(() => import("@/pages/OrderStatusPage"));
 const EftInstructionsPage = lazy(() => import("@/pages/EftInstructionsPage"));
 const TrackOrderPage = lazy(() => import("@/pages/TrackOrderPage"));
+const SupplyCheckPage = lazy(() => import("@/pages/SupplyCheckPage"));
 const AccountPage = lazy(() => import("@/pages/AccountPage"));
 const AuthPage = lazy(() => import("@/pages/AuthPage"));
 const AdminIndexPage = lazy(() => import("@/pages/admin/AdminIndexPage"));
@@ -144,6 +145,7 @@ export default function AppShell() {
                 <Route path="/buy-mots-c-south-africa" element={<BuyMotsCSA />} />
                 <Route path="/testing" element={<TestingPage />} />
                 <Route path="/reviews" element={<ReviewsPage />} />
+                <Route path="/supply-check" element={<SupplyCheckPage />} />
                 <Route path="/v/:code" element={<CoaRedirectPage />} />
                 <Route path="/account" element={<AccountPage />} />
                 <Route path="/community" element={<CommunityJoinPage />} />

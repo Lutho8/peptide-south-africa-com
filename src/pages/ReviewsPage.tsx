@@ -1,9 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import type { FormEvent } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { CheckCircle2, ShieldCheck, Star } from "lucide-react";
 import SEO from "@/components/SEO";
 import { supabase } from "@/integrations/supabase/client";
+
+const VerifiedReviewForm = lazy(() => import("@/components/reviews/VerifiedReviewForm"));
 
 interface PublishedReview {
   id: string;
@@ -15,11 +18,14 @@ interface PublishedReview {
   verified_purchase: boolean;
   published_at: string | null;
   created_at: string;
+  store_credit_zar: number | string | null;
 }
 
 const reviewsDb = supabase as unknown as SupabaseClient;
 
 export default function ReviewsPage() {
+  const [params] = useSearchParams();
+  const reviewToken = params.get("t");
   const [reviews, setReviews] = useState<PublishedReview[]>([]);
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
@@ -32,7 +38,7 @@ export default function ReviewsPage() {
     reviewsDb
       .from("customer_reviews")
       .select(
-        "id, display_name, location, rating, review, product_type, verified_purchase, published_at, created_at",
+        "id, display_name, location, rating, review, product_type, verified_purchase, published_at, created_at, store_credit_zar",
       )
       .order("published_at", { ascending: false })
       .then(({ data }) => {
@@ -133,7 +139,8 @@ export default function ReviewsPage() {
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">
             This is a first-party review page operated by Peptide South Africa — not an independent
             review platform. Submissions are moderated, and “verified purchase” appears only after an
-            order-reference check.
+            order-reference check. Customers who review a verified order receive R30 store credit,
+            whatever their rating, and those reviews are labelled.
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-3 text-sm">
             <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-4 py-2 text-foreground">
@@ -197,6 +204,11 @@ export default function ReviewsPage() {
                   ))}
                 </div>
                 <p className="mt-4 leading-relaxed text-muted-foreground">“{review.review}”</p>
+                {Number(review.store_credit_zar) > 0 && (
+                  <p className="mt-3 text-xs font-medium text-muted-foreground">
+                    Received R{Number(review.store_credit_zar).toFixed(0)} store credit for this review
+                  </p>
+                )}
                 <p className="mt-4 text-xs text-muted-foreground">
                   {new Date(review.published_at ?? review.created_at).toLocaleDateString("en-ZA", {
                     year: "numeric",
@@ -221,7 +233,11 @@ export default function ReviewsPage() {
             </p>
           </div>
 
-          {sent ? (
+          {reviewToken ? (
+            <Suspense fallback={<p className="text-muted-foreground">Loading…</p>}>
+              <VerifiedReviewForm token={reviewToken} />
+            </Suspense>
+          ) : sent ? (
             <div className="rounded-2xl border border-trust/30 bg-trust/5 p-8">
               <CheckCircle2 className="h-9 w-9 text-trust" />
               <h3 className="mt-4 font-display text-2xl font-bold text-foreground">Thank you</h3>
