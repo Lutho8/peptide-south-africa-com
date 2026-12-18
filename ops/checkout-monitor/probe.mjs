@@ -43,6 +43,13 @@ async function probeOnce(base) {
   const body = await response.json().catch(() => ({}));
   if (response.status !== 400 || body.code !== "PARTNER_CODE_INVALID")
     throw Error(`Order API HTTP ${response.status} ${body.code ?? ""} ${body.error ?? ""}`.trim());
+
+  // The step above stops before the order service. This checks that the
+  // storefront can still authenticate to it, again without creating an order.
+  const health = await fetch(base + "/api/checkout-health", { signal: signal() });
+  const healthBody = await health.json().catch(() => ({}));
+  if (!health.ok || healthBody.ok !== true)
+    throw Error(`EFT order service check HTTP ${health.status} ${healthBody.stage ?? ""} ${healthBody.code ?? ""}`.trim());
 }
 
 /** Returns null when checkout is healthy, otherwise the reason it is not. */
