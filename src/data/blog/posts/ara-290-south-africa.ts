@@ -54,7 +54,7 @@ export const post: BlogPost = {
       items: [
         "<strong>Third-party HPLC + mass-spec COA</strong> matched to the vial lot number",
         "<strong>&ge;99% purity</strong> threshold",
-        "<strong>Cold-chain shipping</strong> for lyophilised vials, reconstituted only with documented bacteriostatic water",
+        "<strong>Secure, protective packaging</strong> for lyophilised vials, reconstituted only with documented bacteriostatic water",
         "<strong>A clinician in the loop</strong> — neuropathy needs a diagnosis and monitoring, not self-experimentation",
       ],
     },

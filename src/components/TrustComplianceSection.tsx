@@ -25,14 +25,14 @@ const PILLARS = [
     icon: ClipboardList,
     title: "Documented SOPs",
     detail:
-      "Pick-and-pack, cold-chain handoff, COA-to-batch reconciliation, and refund workflows are documented Standard Operating Procedures — versioned and auditable.",
+      "Pick-and-pack, secure packaging, COA-to-batch reconciliation, and refund workflows are documented Standard Operating Procedures — versioned and auditable.",
     proof: "ISO-style procedure control",
   },
   {
     icon: Thermometer,
-    title: "Cold-Chain Integrity",
+    title: "Secure, Protective Packaging",
     detail:
-      "Lyophilised vials ship from our Cape Town facility in insulated packaging with phase-change gel packs. Delivery in 1–2 business days once payment clears.",
+      "Lyophilised vials ship from our Cape Town facility in secure, protective packaging. Delivery in 1–2 business days once payment clears.",
     proof: "2–8 °C controlled handoff",
   },
   {

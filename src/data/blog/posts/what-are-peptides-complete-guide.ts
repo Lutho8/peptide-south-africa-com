@@ -41,7 +41,7 @@ export const post: BlogPost = {
       items: [
         "Third-party HPLC purity testing, ideally ≥99%",
         "A lot-matched Certificate of Analysis (COA) — not a generic one that doesn't correspond to your actual vial",
-        "Cold-chain shipping for lyophilised vials",
+        "Secure, protective packaging for lyophilised vials",
         "Clear, accurate labelling — no vague or unverifiable claims",
       ],
     },

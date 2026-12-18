@@ -8,6 +8,7 @@ const mock = vi.hoisted(() => {
     eq: vi.fn().mockReturnThis(),
     is: vi.fn().mockReturnThis(),
     maybeSingle: vi.fn(),
+    insert: vi.fn().mockResolvedValue({ error: null }),
   };
   return { query, upload: vi.fn(), rpc: vi.fn(), getUser: vi.fn() };
 });
@@ -55,6 +56,35 @@ it("stores a guest receipt privately with a stable key for retries", async () =>
   expect(retryPath).toBe(path);
   expect(new TextDecoder().decode(bytes)).toBe("%PDF-1.4 fixture");
   expect(config).toEqual({ contentType: "application/pdf", upsert: false });
+});
+
+it("alerts the orders inbox once when new proof arrives, without exposing internal ids as the reference", async () => {
+  mock.query.maybeSingle
+    .mockResolvedValueOnce({ data: { status: "pending" } })
+    .mockResolvedValueOnce({ data: { customer_name: "Test Customer", total: 1957 } })
+    .mockResolvedValueOnce({ data: { payment_reference: "PSA-TEST01", order_total: 1957 } })
+    .mockResolvedValueOnce({ data: { status: "pending" } });
+  mock.rpc.mockResolvedValue({ data: true });
+  mock.upload.mockResolvedValueOnce({ error: null }).mockResolvedValueOnce({ error: { statusCode: "409" } });
+  const token = await createGuestTrackingToken(orderId, secret);
+
+  expect(await (await submit({ token, file: pdf })).json()).toEqual({ received: true });
+  expect(await (await submit({ token, file: pdf })).json()).toEqual({ received: true });
+  expect(mock.query.insert).toHaveBeenCalledTimes(1);
+  const [alert] = mock.query.insert.mock.calls[0];
+  expect(alert.recipient_email).toBe("orders@peptide-south-africa.com");
+  expect(alert.payload.subject).toBe("Proof of payment received: PSA-TEST01 (R1957.00)");
+  expect(alert.payload.text).toContain("Test Customer uploaded proof of payment for order PSA-TEST01");
+  expect(alert.idempotency_key).toMatch(new RegExp(`^payment_proof_alert:${orderId}:[a-f0-9]{64}$`));
+});
+
+it("keeps the upload successful when the alert cannot be queued", async () => {
+  mock.query.maybeSingle.mockResolvedValue({ data: { status: "pending" } });
+  mock.query.insert.mockRejectedValueOnce(new Error("outbox unavailable"));
+  mock.rpc.mockResolvedValue({ data: true });
+  mock.upload.mockResolvedValueOnce({ error: null });
+  const token = await createGuestTrackingToken(orderId, secret);
+  expect(await (await submit({ token, file: pdf })).json()).toEqual({ received: true });
 });
 
 it("rejects an invalid link, an order owned by someone else, a paid order, and unsupported files", async () => {

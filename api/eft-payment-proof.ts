@@ -1,4 +1,4 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { verifyGuestTrackingTokenWithAnySecret } from './_shared/guestTracking.js';
 import { readJsonBody } from './_shared/readJsonBody.js';
 
@@ -75,5 +75,43 @@ export default async function handler(request: Request): Promise<Response> {
     `${orderId}/${hash}.${format.extension}`, bytes, { contentType: format.mime, upsert: false },
   );
   if (error && error.statusCode !== '409') return unavailable();
+  if (!error) await alertOrdersTeam(admin, orderId, hash);
   return reply({ received: true });
+}
+
+// Proof uploads used to sit unseen until someone checked storage. Best effort: a failed
+// alert never blocks the customer's upload.
+async function alertOrdersTeam(admin: SupabaseClient, orderId: string, hash: string) {
+  try {
+    const [{ data: order }, { data: eft }] = await Promise.all([
+      admin.from('orders').select('customer_name, total').eq('id', orderId).maybeSingle(),
+      admin.from('psa_orders').select('payment_reference, order_total').eq('order_id', orderId).maybeSingle(),
+    ]);
+    const reference = eft?.payment_reference ? String(eft.payment_reference) : 'unknown reference';
+    const amount = Number(eft?.order_total ?? order?.total);
+    const amountText = Number.isFinite(amount) ? `R${amount.toFixed(2)}` : 'amount unknown';
+    const customerName = typeof order?.customer_name === 'string' ? order.customer_name.trim() : '';
+    const customer = customerName || 'Customer';
+    await admin.from('email_outbox').insert({
+      recipient_email: process.env.ORDERS_ALERT_EMAIL || 'orders@peptide-south-africa.com',
+      template: 'internal_payment_proof_received',
+      payload: {
+        order_id: orderId,
+        order_reference: reference,
+        subject: `Proof of payment received: ${reference} (${amountText})`,
+        text: [
+          `${customer} uploaded proof of payment for order ${reference} (${amountText}).`,
+          ``,
+          `Check the Capitec Business account for a deposit with reference ${reference}, then confirm the order so the customer receives their payment confirmation.`,
+          ``,
+          `Proof file: eft-payment-proofs/${orderId}/${hash}`,
+        ].join('\n'),
+      },
+      idempotency_key: `payment_proof_alert:${orderId}:${hash}`,
+      status: 'queued',
+      send_at: new Date().toISOString(),
+    });
+  } catch (alertError) {
+    console.error('payment proof alert failed', alertError instanceof Error ? alertError.message : 'unknown');
+  }
 }
