@@ -218,6 +218,14 @@ export default function CheckoutPage() {
                     </label>
                     {errors.phone && <p role="alert" className="mt-1 text-xs text-destructive">{errText(errors.phone)}</p>}
                   </div>
+                  <label className="block space-y-1 text-sm font-medium">
+                    <span>WhatsApp order updates (optional)</span>
+                    <select className={inputCls} value={form.whatsappConsent ? "yes" : "no"}
+                      onChange={(event) => setField("whatsappConsent", event.target.value === "yes")}>
+                      <option value="no">No WhatsApp updates</option>
+                      <option value="yes">{CHECKOUT_CONSENT_STATEMENTS.whatsapp}</option>
+                    </select>
+                  </label>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="block space-y-1 text-sm font-medium"><span>First name</span>
@@ -309,18 +317,6 @@ export default function CheckoutPage() {
                     Tick the box to agree to the Research Access Policy.
                   </p>
                 )}
-                <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-lg border border-border bg-background p-3.5">
-                  <input
-                    type="checkbox"
-                    checked={form.whatsappConsent}
-                    onChange={(event) => setField("whatsappConsent", event.target.checked)}
-                    data-testid="whatsapp-optin-tick"
-                    className="h-5 w-5 shrink-0 accent-primary"
-                  />
-                  <span className="text-xs leading-relaxed text-foreground">
-                    Optional: {CHECKOUT_CONSENT_STATEMENTS.whatsapp}
-                  </span>
-                </label>
               </section>
 
               <section className="rounded-lg border border-border bg-card p-4 sm:p-6">
