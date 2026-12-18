@@ -30,6 +30,7 @@ const ProductPage = lazy(() => import("@/pages/ProductPage"));
 const ImpressumPage = lazy(() => import("@/pages/ImpressumPage"));
 const FAQPage = lazy(() => import("@/pages/FAQPage"));
 const ShippingPolicyPage = lazy(() => import("@/pages/ShippingPolicyPage"));
+const ResearchAccessPolicyPage = lazy(() => import("@/pages/ResearchAccessPolicyPage"));
 const RefundPolicyPage = lazy(() => import("@/pages/RefundPolicyPage"));
 const TermsPage = lazy(() => import("@/pages/TermsPage"));
 const PrivacyPolicyPage = lazy(() => import("@/pages/PrivacyPolicyPage"));
@@ -124,6 +125,7 @@ export default function AppShell() {
                 <Route path="/privacy" element={<PrivacyPolicyPage />} />
                 <Route path="/terms" element={<TermsPage />} />
                 <Route path="/shipping" element={<ShippingPolicyPage />} />
+                <Route path="/research-access-policy" element={<ResearchAccessPolicyPage />} />
                 <Route path="/refund" element={<RefundPolicyPage />} />
                 <Route path="/quiz" element={<QuizFunnelPage />} />
                 <Route path="/fat-loss-protocol" element={<FatLossProtocolPage />} />
@@ -160,7 +162,7 @@ export default function AppShell() {
                 </Routes>
               </Suspense>
             </main>
-            {focusedCheckout ? <footer className="container flex flex-wrap justify-center gap-5 py-8 pb-28 text-xs text-muted-foreground"><Link to="/shipping">Shipping</Link><Link to="/refund">Returns</Link><Link to="/terms">Terms</Link><Link to="/privacy">Privacy</Link><span>Peptide South Africa · EFT in ZAR</span></footer> : <><div className="container px-4 py-8"><PreferredSourcesButton /></div><Footer /><StickyMobileCTA />{pathname !== '/dusk' && <FloatingProductFollower />}<FloatingTrustBadge /></>}
+            {focusedCheckout ? <footer className="container flex flex-wrap justify-center gap-5 py-8 pb-28 text-xs text-muted-foreground"><Link to="/shipping">Shipping</Link><Link to="/refund">Returns</Link><Link to="/terms">Terms</Link><Link to="/research-access-policy">Research Access Policy</Link><Link to="/privacy">Privacy</Link><span>Peptide South Africa · EFT in ZAR</span></footer> : <><div className="container px-4 py-8"><PreferredSourcesButton /></div><Footer /><StickyMobileCTA />{pathname !== '/dusk' && <FloatingProductFollower />}<FloatingTrustBadge /></>}
             {!focusedCheckout && <WhatsAppButton />}
             <Analytics />
           </LastViewedProductProvider>

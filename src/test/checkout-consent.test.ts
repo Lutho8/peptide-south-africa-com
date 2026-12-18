@@ -81,3 +81,16 @@ describe("research checkout consent", () => {
     expect(changed).not.toBe(initial);
   });
 });
+
+describe("single research access tick", () => {
+  it("asks for exactly one checkbox at checkout and links the full policy", async () => {
+    const { readFileSync } = await import("node:fs");
+    const page = readFileSync("src/pages/CheckoutPage.tsx", "utf8");
+    expect(page.match(/type="checkbox"/g)).toHaveLength(1);
+    expect(page).toContain('to="/research-access-policy"');
+    const policy = readFileSync("src/pages/ResearchAccessPolicyPage.tsx", "utf8");
+    for (const key of ["age", "researchUse", "nonHumanUse", "reportScope"]) {
+      expect(policy).toContain(`CHECKOUT_CONSENT_STATEMENTS.${key}`);
+    }
+  });
+});
