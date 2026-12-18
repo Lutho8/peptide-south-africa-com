@@ -80,6 +80,16 @@ describe("release contracts", () => {
     expect(migration).toContain("analytics_events_settlement_once_idx");
   });
 
+  it("re-applies the EFT settlement order_id cast after every production build migration", () => {
+    const script = read("scripts/apply-production-migration.mjs");
+    const castFix = read("supabase/migrations/20260912213000_fix_eft_settlement_order_id_cast.sql");
+    const replayed = script.indexOf("20260827150000_pricing_analytics_events.sql");
+    const fixed = script.indexOf("20260912213000_fix_eft_settlement_order_id_cast.sql");
+    expect(replayed).toBeGreaterThan(-1);
+    expect(fixed).toBeGreaterThan(replayed);
+    expect(castFix).toMatch(/where id = new\.order_id::uuid/);
+  });
+
   it("runs the authenticated EFT contract from an isolated declarative baseline", () => {
     const workflow = read(".github/workflows/eft-sandbox.yml");
     const contract = read("scripts/ci/eft-sandbox-contract.mjs");
