@@ -189,17 +189,44 @@ Deno.serve(async (req) => {
       // Order-confirmation email.
       const recipient = order.customer_email;
       if (recipient) {
+        // Customers know their order by its payment reference (PSA-XXXXXX), never by
+        // the internal UUID. The pre-rendered subject/text keep the customer-facing
+        // copy in this repository.
+        const orderReference = String(order.payment_reference || ref);
+        const { data: storeOrder } = await supabase
+          .from('orders')
+          .select('customer_name')
+          .eq('id', order.order_id)
+          .maybeSingle();
+        const customerName = typeof storeOrder?.customer_name === 'string' && storeOrder.customer_name.trim()
+          ? storeOrder.customer_name.trim().slice(0, 120)
+          : null;
+        const { data: instructions } = await supabase
+          .from('email_outbox')
+          .select('payload')
+          .eq('idempotency_key', `eft_instructions:${order.order_id}`)
+          .maybeSingle();
+        const pets = (instructions?.payload as { storefront?: unknown } | null)?.storefront === 'pets';
+        const confirmationText = orderConfirmationText({
+          customerName,
+          orderReference,
+          total: Number(order.order_total),
+          items: order.line_items,
+          pets,
+        });
         const { error: mailErr } = await supabase.from('email_outbox').insert({
           user_id: order.user_id || null,
           recipient_email: recipient,
           template: 'order_confirmation',
           payload: {
             order_id: order.order_id,
-            order_reference: order.order_id,
-            customer_name: null,
+            order_reference: orderReference,
+            customer_name: customerName,
             items: order.line_items ?? null,
             total: order.order_total,
             currency: 'ZAR',
+            subject: `Payment received: order ${orderReference} confirmed`,
+            text: confirmationText,
           },
           idempotency_key: `order_confirmation:${order.order_id}`,
           status: 'queued',
@@ -298,6 +325,46 @@ async function insertDiscrepancy(
       payload: { ...d, insert_error: error.message },
     });
   }
+}
+
+function orderConfirmationText(input: {
+  customerName: string | null;
+  orderReference: string;
+  total: number;
+  items: unknown;
+  pets: boolean;
+}): string {
+  const lines: string[] = typeof input.items === 'string' && input.items.trim()
+    ? input.items.split(/(?<=\bx\d+),\s*|\n/).map((line) => line.trim()).filter(Boolean).map((line) => `- ${line}`)
+    : Array.isArray(input.items)
+      ? input.items.flatMap((item) => {
+          if (!item || typeof item !== 'object') return [];
+          const row = item as Record<string, unknown>;
+          const name = typeof row.name === 'string' ? row.name : typeof row.title === 'string' ? row.title : null;
+          if (!name) return [];
+          const variant = typeof row.variantLabel === 'string' && row.variantLabel ? ` (${row.variantLabel})` : '';
+          const quantity = Number(row.quantity) > 0 ? Number(row.quantity) : 1;
+          return [`- ${name}${variant} × ${quantity}`];
+        })
+      : [];
+  const total = Number.isFinite(input.total)
+    ? `R${input.total.toFixed(2).replace(/\B(?=(\d{3})+\.)/g, ',')}`
+    : `R${String(input.total)}`;
+  return [
+    `Hi${input.customerName ? ' ' + input.customerName : ''},`,
+    ``,
+    `We've received your payment. Your order ${input.orderReference} is confirmed.`,
+    ``,
+    ...(lines.length ? ['Your order:', ...lines, ''] : []),
+    `Total paid: ${total}`,
+    ``,
+    input.pets
+      ? `We'll pack your order in secure, protective packaging and dispatch it with our local courier.`
+      : `We dispatch every day from Cape Town in secure, protective packaging. Delivery takes 1–2 business days.`,
+    `Please quote ${input.orderReference} if you contact us about this order.`,
+    ``,
+    `— ${input.pets ? 'Peptides4Pets' : 'Peptide South Africa'}`,
+  ].join('\n');
 }
 
 function json(data: unknown, status = 200) {

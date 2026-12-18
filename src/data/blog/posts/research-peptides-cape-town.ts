@@ -28,7 +28,7 @@ export const post: BlogPost = {
         "<strong>HPLC purity ≥99%</strong>",
         "<strong>Mass-spec confirmation of identity</strong>",
         "<strong>Endotoxin and bacterial test results</strong> if the peptide is intended for injection",
-        "<strong>Cold-chain shipping</strong> for lyophilised vials, with insulated packaging and ice packs",
+        "<strong>Secure, protective packaging</strong> for lyophilised vials",
       ],
     },
     { type: "callout", title: "The COA test", text: "Email a prospective supplier and ask for the COA for a specific lot you'd be receiving. The speed and quality of the response tells you everything. Reputable suppliers send it within hours; opaque ones never do." },
@@ -69,7 +69,7 @@ export const post: BlogPost = {
   faqs: [
     { q: "Is it legal to buy research peptides in Cape Town?", a: "Research-use sales are legal for laboratory and research purposes. Administering to humans falls outside that framing and is best done via the compounding pharmacy / prescription route." },
     { q: "Where do I get a COA?", a: "Reputable suppliers publish COAs per lot. If yours doesn't, request the specific lot's COA before buying. No COA = no purchase." },
-    { q: "Are local suppliers as good as imports?", a: "The best local suppliers in 2026 match the best international ones on purity, with the added benefit of cold-chain that doesn't cross customs. Several Cape Town pharmacies now source from compliant European manufacturers." },
+    { q: "Are local suppliers as good as imports?", a: "The best local suppliers in 2026 match the best international ones on purity, with the added benefit of shorter transit that doesn't cross customs. Several Cape Town pharmacies now source from compliant European manufacturers." },
     { q: "What about customs and import?", a: "Importing peptides as a private individual is legally fraught and customs-uncertain. The local supply chain is mature enough that direct import is rarely worth the friction." },
   ],
   cta: "club",

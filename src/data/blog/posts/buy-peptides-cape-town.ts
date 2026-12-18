@@ -33,7 +33,7 @@ export const post: BlogPost = {
         "Lot number on the COA matches the lot on the vial",
         "Mass-spec identity confirmation included",
         "Endotoxin / bacterial test results if injectable",
-        "Cold-chain shipping for lyophilised product",
+        "Secure, protective packaging for lyophilised product",
         "Supplier responsive to questions, transparent about manufacturing source",
         "Realistic pricing (not 60% below market median)",
       ],
@@ -51,7 +51,7 @@ export const post: BlogPost = {
         "<strong>Bacteriostatic water 30mL</strong>: R150–R250",
       ],
     },
-    { type: "callout", title: "Pricing rule of thumb", text: "Prices 30%+ below the local market median are almost always a quality red flag. Peptide manufacturing has a floor cost; suppliers undercutting it meaningfully are usually cutting purity, identity, or cold-chain." },
+    { type: "callout", title: "Pricing rule of thumb", text: "Prices 30%+ below the local market median are almost always a quality red flag. Peptide manufacturing has a floor cost; suppliers undercutting it meaningfully are usually cutting purity, identity, or handling." },
     { type: "h2", text: "The scams to know" },
     {
       type: "ul",

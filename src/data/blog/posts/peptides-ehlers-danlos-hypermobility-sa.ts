@@ -54,7 +54,7 @@ export const post: BlogPost = {
       ],
     },
     { type: "h2", text: "Sourcing standards don't relax for complex patients" },
-    { type: "p", text: "If anything they matter more, because EDS patients are often more reactive. Insist on a third-party HPLC + mass-spec COA matched to the vial lot, &ge;99% purity, cold-chain shipping, and separately documented bacteriostatic water.<sup>3</sup> A mislabelled or contaminated vial is a bad idea for anyone; for someone with mast-cell activation it can be worse." },
+    { type: "p", text: "If anything they matter more, because EDS patients are often more reactive. Insist on a third-party HPLC + mass-spec COA matched to the vial lot, &ge;99% purity, secure packaging, and separately documented bacteriostatic water.<sup>3</sup> A mislabelled or contaminated vial is a bad idea for anyone; for someone with mast-cell activation it can be worse." },
     { type: "h2", text: "The bottom line" },
     { type: "p", text: "Peptides are one of the more reasonable things to be curious about in EDS/HSD, precisely because the conditions are about tissue that won't heal well. But the evidence is mechanistic and anecdotal, not clinical — so the honest posture is cautious, targeted, clinician-supervised experimentation aimed at specific injuries, with rehab and joint protection doing the heavy lifting. Anyone selling peptides as an EDS treatment is overselling. Anyone dismissing the interest entirely isn't reading the community carefully." },
   ],

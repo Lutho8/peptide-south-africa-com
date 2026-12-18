@@ -38,8 +38,8 @@ const NEXT_STEPS = [
   },
   {
     icon: Package,
-    title: "Cold-chain dispatch",
-    body: "Orders ship in validated insulated packaging and arrive within 1–2 business days once payment clears. Available published supplier reports remain accessible in the testing archive.",
+    title: "Secure dispatch",
+    body: "Orders ship in secure, protective packaging and arrive within 1–2 business days once payment clears. Available published supplier reports remain accessible in the testing archive.",
   },
   {
     icon: Activity,

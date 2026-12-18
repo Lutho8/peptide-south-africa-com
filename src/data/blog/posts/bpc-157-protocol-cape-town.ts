@@ -49,7 +49,7 @@ export const post: BlogPost = {
       items: [
         "<strong>Third-party HPLC + mass-spec COA</strong> matched to the vial lot number",
         "<strong>≥99% purity</strong> threshold",
-        "<strong>Cold-chain shipping</strong> for lyophilised vials",
+        "<strong>Secure, protective packaging</strong> for lyophilised vials",
         "<strong>Bacteriostatic water</strong> supplied separately, with documented provenance",
       ],
     },
