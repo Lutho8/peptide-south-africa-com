@@ -1,4 +1,4 @@
-import { createGuestTrackingToken } from "./_shared/guestTracking.js";
+import { createGuestTrackingToken, trackingSigningSecret } from "./_shared/guestTracking.js";
 import { validateDelivery } from "./_shared/delivery.js";
 import { resolvePartnerAttribution } from "./_shared/partnerAttribution.js";
 import { readJsonBody } from "./_shared/readJsonBody.js";
@@ -225,7 +225,7 @@ export default async function handler(request: Request): Promise<Response> {
 
     // The existing settlement function remains the EFT-bank-details and email
     // boundary. It can trust this price because this server created the order.
-    const trackingToken = !userId ? await createGuestTrackingToken(order.id, serviceRoleKey) : null;
+    const trackingToken = !userId ? await createGuestTrackingToken(order.id, trackingSigningSecret(process.env)) : null;
     const trackingUrl = trackingToken ? `https://www.peptide-south-africa.com/track-order#${trackingToken}` : null;
     const settlementResponse = await fetch(`${supabaseUrl}/functions/v1/eft-create-order`, {
       method: "POST",
