@@ -23,6 +23,25 @@ function generateReference() {
   for (const b of bytes)out += REF_ALPHABET[b % REF_ALPHABET.length];
   return `PSA-${out}`;
 }
+// Guest orders come only from the storefront server. Supabase now injects the
+// new sb_secret key here, while the storefront still sends the legacy
+// service-role JWT, so an exact string match alone rejected every guest order.
+// verify_jwt = true means the gateway has already checked this JWT's signature;
+// we then require the service_role claim for this project. The separate
+// x-checkout-store-secret check above still applies.
+function isTrustedStorefrontServer(authHeader: string, serviceRoleKey: string): boolean {
+  const token = authHeader.slice('Bearer '.length);
+  if (token === serviceRoleKey) return true;
+  const parts = token.split('.');
+  if (parts.length !== 3) return false;
+  try {
+    const claims = JSON.parse(atob(parts[1].replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(parts[1].length / 4) * 4, '=')));
+    const projectRef = new URL(Deno.env.get('SUPABASE_URL') ?? '').hostname.split('.')[0];
+    return claims?.role === 'service_role' && claims?.iss === 'supabase' && claims?.ref === projectRef;
+  } catch {
+    return false;
+  }
+}
 Deno.serve(async (req)=>{
   if (req.method === 'OPTIONS') return new Response('ok', {
     headers: corsHeaders
@@ -47,7 +66,7 @@ Deno.serve(async (req)=>{
     const guestOrder = body?.guestOrder === true;
     let userId: string | null = null;
     if (guestOrder) {
-      if (authHeader !== `Bearer ${serviceRoleKey}`) return json({error:'Invalid guest checkout',code:'AUTH_REQUIRED'},401);
+      if (!isTrustedStorefrontServer(authHeader, serviceRoleKey)) return json({error:'Invalid guest checkout',code:'AUTH_REQUIRED'},401);
     } else {
       const supabase = createClient(Deno.env.get('SUPABASE_URL'), Deno.env.get('SUPABASE_ANON_KEY'), { global: { headers: { Authorization: authHeader } } });
       const { data: userData, error: userErr } = await supabase.auth.getUser(authHeader.replace('Bearer ', ''));
