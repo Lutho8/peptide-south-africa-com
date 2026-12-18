@@ -40,3 +40,10 @@ it("never promises cold-chain or insulated dispatch in customer-facing copy", ()
     expect(readFileSync(file, "utf8"), file).not.toMatch(/cold.?chain|insulated|gel packs?|ice packs?/i);
   }
 });
+
+it("adds the exact vial guide link to PSA order confirmations", () => {
+  expect(reconcile).toContain("import { appendVialGuideSection } from '../_shared/post-order.ts';");
+  expect(reconcile).toContain(".select('customer_name, order_items')");
+  expect(reconcile).toContain("appendVialGuideSection(baseConfirmationText, storeOrder?.order_items)");
+  expect(reconcile).toContain("text: confirmationText,");
+});
