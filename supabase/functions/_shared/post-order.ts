@@ -11,6 +11,17 @@ export const REVIEW_CREDIT_ZAR = 30;
 export const VIAL_GUIDES_BY_PRODUCT_SLUG: Record<string, { guideSlug: string; name: string }> = {
   'rt3-reta': { guideSlug: 'ggg-3-10mg', name: 'GGG-3 10 mg' },
   'bpc-tb500-blend': { guideSlug: 'bpc-tb500-blend-10mg', name: 'BPC/TB-500 Blend 10 mg' },
+  'tz2-tirz': { guideSlug: 'tz-2-10mg', name: 'TZ-2 10 mg' },
+  tesamorelin: { guideSlug: 'tesamorelin-5mg', name: 'Tesamorelin 5 mg' },
+  kpv: { guideSlug: 'kpv-5mg', name: 'KPV 5 mg' },
+  klow80: { guideSlug: 'klow-80mg', name: 'KLOW 80 mg' },
+  'mots-c': { guideSlug: 'mots-c-10mg', name: 'MOTS-C 10 mg' },
+  'ss-31': { guideSlug: 'ss-31-10mg', name: 'SS-31 10 mg' },
+  'ghk-cu-50mg': { guideSlug: 'ghk-cu-50mg', name: 'GHK-Cu 50 mg' },
+  selank: { guideSlug: 'selank-10mg', name: 'Selank 10 mg' },
+  semax: { guideSlug: 'semax-10mg', name: 'Semax 10 mg' },
+  epitalon: { guideSlug: 'epitalon-10mg', name: 'Epitalon 10 mg' },
+  pinealon: { guideSlug: 'pinealon-10mg', name: 'Pinealon 10 mg' },
 };
 
 export const TOUCHPOINTS = ['delivered_guide', 'day3_checkin', 'day7_plan', 'review_invite', 'supply_check', 'supply_reminder'] as const;

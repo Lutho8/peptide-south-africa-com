@@ -19,13 +19,13 @@ const items = [
   { kind: 'item', slug: 'rt3-reta', sku: 'RTT-GGG-10', name: 'GGG-3', variantLabel: '1 vial', quantity: 1 },
   { kind: 'item', slug: 'bpc-tb500-blend', sku: 'RTT-BTB-10', name: 'BPC/TB-500 Blend', quantity: 2 },
   { kind: 'item', slug: 'bacteriostatic-water', name: 'Bacteriostatic water', quantity: 1, is_accessory: true },
-  { kind: 'item', slug: 'kpv', name: 'KPV 5 mg', quantity: 1 },
+  { kind: 'item', slug: 'cerebrolysin', name: 'Cerebrolysin 60 mg', quantity: 1 },
 ];
 
 describe('ordered products and guide links', () => {
   it('links each vial with a guide to its exact guide and product, skipping accessories', () => {
     const products = orderedProducts(items);
-    expect(products.map((p) => p.slug)).toEqual(['rt3-reta', 'bpc-tb500-blend', 'kpv']);
+    expect(products.map((p) => p.slug)).toEqual(['rt3-reta', 'bpc-tb500-blend', 'cerebrolysin']);
     expect(products[0].guideUrl).toBe('https://peptide-south-africa.co.za/vial-guide/ggg-3-10mg?utm_source=psa_lifecycle&utm_medium=email&utm_campaign=guide_ggg-3-10mg');
     expect(products[1].reorderUrl).toBe('https://www.peptide-south-africa.com/product/bpc-tb500-blend?utm_source=psa_lifecycle&utm_medium=email&utm_campaign=reorder_bpc-tb500-blend');
     expect(products[2].guideUrl).toBeNull();
@@ -34,9 +34,16 @@ describe('ordered products and guide links', () => {
   it('adds the guide section to the order confirmation above the sign-off', () => {
     const text = appendVialGuideSection('Hi,\n\nConfirmed.\n\n— Peptide South Africa', items);
     expect(text).toMatch(/Your vial guide:[\s\S]*GGG-3 10 mg: https:\/\/peptide-south-africa\.co\.za\/vial-guide\/ggg-3-10mg[\s\S]*— Peptide South Africa$/);
-    expect(text).not.toContain('kpv');
-    expect(appendVialGuideSection('Hi', [{ slug: 'kpv' }])).toBe('Hi');
+    expect(text).not.toContain('cerebrolysin');
+    expect(appendVialGuideSection('Hi', [{ slug: 'cerebrolysin' }])).toBe('Hi');
   });
+});
+
+it('maps every live catalogue peptide except Cerebrolysin to its vial guide', async () => {
+  const { LIVE_CATALOG, BAC_SLUG } = await import('../../supabase/functions/_shared/catalog-release');
+  const { VIAL_GUIDES_BY_PRODUCT_SLUG } = await import('../../supabase/functions/_shared/post-order');
+  const live = Object.keys(LIVE_CATALOG).filter((slug) => slug !== BAC_SLUG && slug !== 'cerebrolysin').sort();
+  expect(Object.keys(VIAL_GUIDES_BY_PRODUCT_SLUG).sort()).toEqual(live);
 });
 
 describe('lifecycle schedule and copy', () => {
@@ -67,7 +74,7 @@ describe('lifecycle schedule and copy', () => {
   });
 
   it('skips guide emails for orders without a guided vial', () => {
-    expect(lifecycleEmail('delivered_guide', { customerName: null, orderReference: 'PSA-1', products: orderedProducts([{ slug: 'kpv', name: 'KPV' }]) })).toBeNull();
+    expect(lifecycleEmail('delivered_guide', { customerName: null, orderReference: 'PSA-1', products: orderedProducts([{ slug: 'cerebrolysin', name: 'Cerebrolysin' }]) })).toBeNull();
   });
 
   it('asks the supply question with one link per answer per product', () => {
