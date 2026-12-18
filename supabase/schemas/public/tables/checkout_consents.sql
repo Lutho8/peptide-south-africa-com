@@ -9,6 +9,7 @@ CREATE TABLE "public"."checkout_consents" (
   "non_human_use_acknowledged" boolean                  NOT NULL,
   "report_scope_acknowledged"  boolean                  NOT NULL,
   "marketing_consent"          boolean                  NOT NULL DEFAULT false,
+  "whatsapp_consent"           boolean                  NOT NULL DEFAULT false,
   "accepted_at"                timestamp with time zone NOT NULL DEFAULT now(),
   "client_accepted_at"         timestamp with time zone,
   "statements"                 jsonb                    NOT NULL,

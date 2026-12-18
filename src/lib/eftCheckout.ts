@@ -45,6 +45,7 @@ export const emptyCheckoutForm: CheckoutForm = {
   postalCode: "",
   researchPurchaseAcknowledged: false,
   marketingConsent: false,
+  whatsappConsent: false,
   consentPolicyVersion: CHECKOUT_POLICY_VERSION,
 };
 
@@ -62,6 +63,7 @@ export function loadSavedCheckoutForm(): CheckoutForm | null {
       ...(!versionMatches ? {
         researchPurchaseAcknowledged: false,
         marketingConsent: false,
+        whatsappConsent: false,
       } : {}),
       consentPolicyVersion: CHECKOUT_POLICY_VERSION,
     };
@@ -147,6 +149,7 @@ export function getOrCreateEftRequestId(selections: CheckoutSelection[], form: C
       reportScopeVersion: REPORT_SCOPE_VERSION,
       researchPurchaseAcknowledged: form.researchPurchaseAcknowledged,
       marketingConsent: form.marketingConsent,
+      whatsappConsent: form.whatsappConsent,
     },
   });
   try {
@@ -243,6 +246,7 @@ export async function startEftCheckout({
       consent: {
         researchPurchaseAcknowledged: form.researchPurchaseAcknowledged,
         marketingConsent: form.marketingConsent,
+        whatsappConsent: form.whatsappConsent,
         policyVersion: CHECKOUT_POLICY_VERSION,
         reportScopeVersion: REPORT_SCOPE_VERSION,
         clientAcceptedAt: new Date().toISOString(),

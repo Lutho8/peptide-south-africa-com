@@ -14,7 +14,7 @@ const item = { product: { slug: "ghk-cu-50mg" }, variantLabel: "Single Vial", qu
 const form: CheckoutForm = {
   firstName: "Siobhán", lastName: "O’Brien", email: "a@example.com", phone: "27 82 123 4567",
   suburb: "Woodstock", address1: "1 Test Street", city: "Cape Town", region: "Western Cape",
-  postalCode: "8001", researchPurchaseAcknowledged: true, marketingConsent: false,
+  postalCode: "8001", researchPurchaseAcknowledged: true, marketingConsent: false, whatsappConsent: false,
   consentPolicyVersion: CHECKOUT_POLICY_VERSION,
 };
 const success = { order_id: "o", amount: 1, payment_reference: "PSA-1", bank: {} };

@@ -13,6 +13,7 @@ import { formatZAR } from "@/lib/price";
 import { buildWhatsAppUrl } from "@/lib/contact";
 import { VIAL_TEST_ID, vialTileFrameClasses, vialAccentBarSmClasses } from "@/lib/vialDesign";
 import {
+  CHECKOUT_CONSENT_STATEMENTS,
   CHECKOUT_POLICY_VERSION,
 } from "../../supabase/functions/_shared/checkout-consent";
 import {
@@ -62,6 +63,7 @@ export default function CheckoutPage() {
         ...(!versionMatches ? {
           researchPurchaseAcknowledged: false,
           marketingConsent: false,
+          whatsappConsent: false,
         } : {}),
         consentPolicyVersion: CHECKOUT_POLICY_VERSION,
         email: parsed.email || user?.email || "",
@@ -149,6 +151,7 @@ export default function CheckoutPage() {
           ...form,
           researchPurchaseAcknowledged: false,
           marketingConsent: false,
+          whatsappConsent: false,
         }));
       } catch {
         /* storage unavailable */
@@ -215,6 +218,14 @@ export default function CheckoutPage() {
                     </label>
                     {errors.phone && <p role="alert" className="mt-1 text-xs text-destructive">{errText(errors.phone)}</p>}
                   </div>
+                  <label className="block space-y-1 text-sm font-medium">
+                    <span>WhatsApp order updates (optional)</span>
+                    <select className={inputCls} value={form.whatsappConsent ? "yes" : "no"}
+                      onChange={(event) => setField("whatsappConsent", event.target.value === "yes")}>
+                      <option value="no">No WhatsApp updates</option>
+                      <option value="yes">{CHECKOUT_CONSENT_STATEMENTS.whatsapp}</option>
+                    </select>
+                  </label>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="block space-y-1 text-sm font-medium"><span>First name</span>

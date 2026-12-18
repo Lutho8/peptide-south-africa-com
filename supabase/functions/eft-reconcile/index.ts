@@ -8,6 +8,7 @@
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { sendMetaCapiEvent } from '../_shared/metaCapi.ts';
+import { appendVialGuideSection } from '../_shared/post-order.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -195,7 +196,7 @@ Deno.serve(async (req) => {
         const orderReference = String(order.payment_reference || ref);
         const { data: storeOrder } = await supabase
           .from('orders')
-          .select('customer_name')
+          .select('customer_name, order_items')
           .eq('id', order.order_id)
           .maybeSingle();
         const customerName = typeof storeOrder?.customer_name === 'string' && storeOrder.customer_name.trim()
@@ -207,13 +208,15 @@ Deno.serve(async (req) => {
           .eq('idempotency_key', `eft_instructions:${order.order_id}`)
           .maybeSingle();
         const pets = (instructions?.payload as { storefront?: unknown } | null)?.storefront === 'pets';
-        const confirmationText = orderConfirmationText({
+        const baseConfirmationText = orderConfirmationText({
           customerName,
           orderReference,
           total: Number(order.order_total),
           items: order.line_items,
           pets,
         });
+        // Every PSA order with a guided vial gets the step-by-step guide link for that exact vial.
+        const confirmationText = pets ? baseConfirmationText : appendVialGuideSection(baseConfirmationText, storeOrder?.order_items);
         const { error: mailErr } = await supabase.from('email_outbox').insert({
           user_id: order.user_id || null,
           recipient_email: recipient,

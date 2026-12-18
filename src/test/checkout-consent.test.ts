@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
+  CHECKOUT_CONSENT_STATEMENTS,
   CHECKOUT_POLICY_VERSION,
+  isValidCheckoutConsent,
   REPORT_SCOPE_VERSION,
 } from "../../supabase/functions/_shared/checkout-consent";
 import { type CheckoutForm, validateCheckout } from "@/lib/checkoutSchema";
@@ -20,6 +22,7 @@ const completeForm: CheckoutForm = {
   postalCode: "8001",
   researchPurchaseAcknowledged: true,
   marketingConsent: false,
+  whatsappConsent: false,
   consentPolicyVersion: CHECKOUT_POLICY_VERSION,
 };
 
@@ -78,6 +81,25 @@ describe("research checkout consent", () => {
     const selections = [{ kind: "item" as const, slug: "bpc-157", variantLabel: null, quantity: 1 }];
     const initial = getOrCreateEftRequestId(selections, completeForm);
     const changed = getOrCreateEftRequestId(selections, { ...completeForm, marketingConsent: true });
+    expect(changed).not.toBe(initial);
+  });
+  it("keeps WhatsApp opt-in optional, separate and recorded with the consent receipt", () => {
+    expect(validateCheckout({ ...completeForm, whatsappConsent: true }).ok).toBe(true);
+    expect(CHECKOUT_CONSENT_STATEMENTS.whatsapp).toMatch(/WhatsApp.*reply STOP/);
+    const base = { researchPurchaseAcknowledged: true, marketingConsent: false, policyVersion: CHECKOUT_POLICY_VERSION, reportScopeVersion: REPORT_SCOPE_VERSION, clientAcceptedAt: new Date().toISOString() };
+    expect(isValidCheckoutConsent(base)).toBe(true);
+    expect(isValidCheckoutConsent({ ...base, whatsappConsent: true })).toBe(true);
+    expect(isValidCheckoutConsent({ ...base, whatsappConsent: "yes" })).toBe(false);
+    const api = fs.readFileSync(path.resolve("api/eft-create-order.ts"), "utf8");
+    expect(api).toContain("whatsapp_consent: consent.whatsappConsent === true");
+    const page = fs.readFileSync(path.resolve("src/pages/CheckoutPage.tsx"), "utf8");
+    expect(page).toContain("CHECKOUT_CONSENT_STATEMENTS.whatsapp");
+  });
+
+  it("uses a new idempotency key when the WhatsApp choice changes", () => {
+    const selections = [{ kind: "item" as const, slug: "bpc-157", variantLabel: null, quantity: 1 }];
+    const initial = getOrCreateEftRequestId(selections, completeForm);
+    const changed = getOrCreateEftRequestId(selections, { ...completeForm, whatsappConsent: true });
     expect(changed).not.toBe(initial);
   });
 });

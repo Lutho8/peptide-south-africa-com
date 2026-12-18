@@ -187,7 +187,7 @@ export default async function handler(request: Request): Promise<Response> {
 
     const { data: existingConsent, error: consentLookupError } = await admin
       .from("checkout_consents")
-      .select("user_id, policy_version, report_scope_version, marketing_consent")
+      .select("user_id, policy_version, report_scope_version, marketing_consent, whatsapp_consent")
       .eq("order_id", order.id)
       .maybeSingle();
     if (consentLookupError) {
@@ -198,7 +198,8 @@ export default async function handler(request: Request): Promise<Response> {
       const consentMatches = existingConsent.user_id === userId
         && existingConsent.policy_version === consent.policyVersion
         && existingConsent.report_scope_version === consent.reportScopeVersion
-        && existingConsent.marketing_consent === consent.marketingConsent;
+        && existingConsent.marketing_consent === consent.marketingConsent
+        && existingConsent.whatsapp_consent === (consent.whatsappConsent === true);
       if (!consentMatches) {
         return json({ error: "Checkout consent conflicts with an earlier request.", code: "ORDER_CONFLICT" }, 409);
       }
@@ -213,6 +214,7 @@ export default async function handler(request: Request): Promise<Response> {
         non_human_use_acknowledged: consent.researchPurchaseAcknowledged,
         report_scope_acknowledged: consent.researchPurchaseAcknowledged,
         marketing_consent: consent.marketingConsent,
+        whatsapp_consent: consent.whatsappConsent === true,
         client_accepted_at: consent.clientAcceptedAt,
         statements: CHECKOUT_CONSENT_STATEMENTS,
         source: "storefront_checkout",
