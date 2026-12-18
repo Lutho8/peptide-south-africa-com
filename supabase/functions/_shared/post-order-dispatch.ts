@@ -125,7 +125,11 @@ export async function dispatchDueTouchpoints(
     try {
       // ---- Email
       if (emailAllowed) {
-        const products = orderedProducts(ctx.order.order_items, 'email');
+        const allProducts = orderedProducts(ctx.order.order_items, 'email');
+        // A re-asked supply check is about one product; the first one covers the whole order.
+        const products = row.touchpoint === 'supply_check' && row.product_slug
+          ? allProducts.filter((p) => p.slug === row.product_slug)
+          : allProducts;
         const supplyLinks: Record<string, Record<SupplyAnswer, string>> = {};
         let reviewUrl: string | null = null;
         if (row.touchpoint === 'supply_check' && linkSecret) {
@@ -222,7 +226,7 @@ async function whatsappLink(row: TouchpointRow, ctx: OrderContext, linkSecret: s
     case 'day7_plan':
       return products.find((p) => p.guideUrl)?.guideUrl ?? null;
     case 'supply_check': {
-      const product = products[0];
+      const product = row.product_slug ? products.find((p) => p.slug === row.product_slug) : products[0];
       if (!product || !linkSecret) return null;
       const token = await signLifecycleToken({ orderId: ctx.order.id, productSlug: product.slug, purpose: 'supply' }, linkSecret, now.getTime());
       return `${STORE_URL}/supply-check?t=${encodeURIComponent(token)}`;

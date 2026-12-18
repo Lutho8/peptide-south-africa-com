@@ -73,6 +73,14 @@ describe('post-order dispatcher', () => {
     expect(await verifyLifecycleToken(token, SECRET, 'supply', NOW.getTime())).toMatchObject({ orderId: ORDER_ID, productSlug: 'rt3-reta' });
   });
 
+  it('re-asks the supply question only about the product the customer answered for', async () => {
+    const h = harness([{ touchpoint: 'supply_check', product_slug: 'bpc-tb500-blend' }], { order: { order_items: [{ kind: 'item', slug: 'rt3-reta' }, { kind: 'item', slug: 'bpc-tb500-blend' }] } as OrderContext['order'] });
+    await dispatchDueTouchpoints(h.store, ENABLED, NOW);
+    const text = (h.emails[0].payload as { text: string }).text;
+    expect(text).toContain('BPC/TB-500 Blend 10 mg:');
+    expect(text).not.toContain('GGG-3 10 mg:');
+  });
+
   it('skips link-bearing messages when the link secret is missing', async () => {
     const h = harness([{ touchpoint: 'review_invite' }]);
     await dispatchDueTouchpoints(h.store, { POST_ORDER_LIFECYCLE_ENABLED: 'true' }, NOW);
