@@ -37,6 +37,20 @@ export default function AdminOrderTrackingPage() {
     },
   });
 
+  const missingShipments = useQuery({
+    queryKey: ["paid-without-shipment", user?.id],
+    enabled: !!user && isAdmin && !roleLoading,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("orders")
+        .select("public_ref, shipments!shipments_web_order_id_fkey()")
+        .eq("status", "paid").is("shipments", null)
+        .order("paid_at", { ascending: true, nullsFirst: false })
+        .order("created_at").order("id").limit(25);
+      if (error) throw error;
+      return data;
+    },
+  });
+
   if (loading || roleLoading) return <p className="container py-12" role="status">Checking access…</p>;
   if (!user) return <Navigate to="/auth" replace />;
   if (!isAdmin) return <Navigate to="/" replace />;
@@ -65,6 +79,7 @@ export default function AdminOrderTrackingPage() {
       setOrderReference("");
       setWaybill("");
       void queue.refetch();
+      void missingShipments.refetch();
     } catch {
       setError("The waybill could not be saved. Check your sign-in and try again.");
     } finally {
@@ -79,6 +94,19 @@ export default function AdminOrderTrackingPage() {
         <Link to="/admin" className="text-sm text-primary underline">Back to admin</Link>
         <h1 className="mt-4 font-display text-3xl font-bold">Order tracking</h1>
         <p className="mt-2 text-muted-foreground">After handing the parcel to The Courier Guy, enter the waybill printed on its label. Locker collection PINs come from the courier and should stay private.</p>
+        <section className="mt-6">
+          <h2 className="font-semibold">Paid orders without a shipment</h2>
+          {missingShipments.isLoading && <p role="status">Loading orders…</p>}
+          {missingShipments.isError && <p role="alert">Could not load orders without shipments.</p>}
+          {missingShipments.data?.length === 0 && <p>Every paid order has a shipment record.</p>}
+          <ol className="list-inside list-decimal">
+            {missingShipments.data?.map(order => (
+              <li key={order.public_ref}><button type="button" className="py-1 text-primary underline" onClick={() => {
+                setOrderReference(order.public_ref); setWaybill(""); setConfirmDelivery(false); setDeliveryTime("");
+              }}>{order.public_ref}</button></li>
+            ))}
+          </ol>
+        </section>
         <section className="mt-6">
           <h2 className="font-semibold">Awaiting picking · oldest payment first</h2>
           {queue.isLoading && <p role="status">Loading orders…</p>}
