@@ -89,6 +89,14 @@ describe("courier waybill tracking", () => {
     expect(await paid.json()).toMatchObject({ waybill: null });
   });
 
+  it("requires a saved, matching courier waybill and records the confirmed timestamp", async () => {
+    const calls = backend({isAdmin:true});
+    const body = {orderReference:"PSA-ABC123",waybill:"ABC123",deliveredAt:"2026-12-06T10:15:00.000Z"};
+    expect((await saveWaybill(request({...body,waybill:"WRONG"},"session-token"))).status).toBe(409);
+    expect((await saveWaybill(request(body,"session-token"))).status).toBe(200);
+    expect(calls.filter(c=>c.method==="PATCH").map(c=>JSON.parse(c.body!))).toEqual([{status:"delivered",delivered_at:body.deliveredAt}]);
+  });
+
   it("requires admin access to save and resolves an EFT reference to its storefront order", async () => {
     const body = { orderReference: "PSA-ABC123", waybill: "NEW456" };
     const deniedCalls = backend();

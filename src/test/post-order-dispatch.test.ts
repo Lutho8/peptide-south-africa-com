@@ -25,10 +25,12 @@ function harness(rows: Partial<TouchpointRow>[], ctx: Partial<OrderContext> = {}
       ...(ctx.order ?? {}),
     },
     marketingConsent: ctx.marketingConsent ?? true,
+    whatsappMarketingConsent: ctx.whatsappMarketingConsent ?? ctx.marketingConsent ?? false,
     whatsappConsent: ctx.whatsappConsent ?? false,
     paymentReference: ctx.paymentReference ?? 'PSA-AB12CD',
   };
   const store: DispatchStore = {
+    isSuppressed: async () => false,
     dueTouchpoints: async () => rows.map((r, i) => ({ id: `tp-${i}`, order_id: ORDER_ID, touchpoint: 'delivered_guide', product_slug: null, attempt_count: 0, ...r }) as TouchpointRow),
     orderContext: async () => context,
     queueEmail: async (row) => { if (queueError) return { error: queueError }; emails.push(row); return { error: null }; },
@@ -38,6 +40,17 @@ function harness(rows: Partial<TouchpointRow>[], ctx: Partial<OrderContext> = {}
 }
 
 describe('post-order dispatcher', () => {
+  it('suppresses already queued WhatsApp after STOP and requires marketing consent for check-ins', async () => {
+    const env = {...ENABLED, WHATSAPP_CLOUD_TOKEN:'test', WHATSAPP_PHONE_NUMBER_ID:'test', WHATSAPP_TEMPLATE_DAY3_CHECKIN:'test'};
+    for (const marketingConsent of [true,false]) {
+      const h = harness([{touchpoint:'day3_checkin'}],{whatsappConsent:true,marketingConsent});
+      h.store.isSuppressed = vi.fn(async () => true);
+      const send = vi.fn();
+      await dispatchDueTouchpoints(h.store,env,NOW,send);
+      expect(send).not.toHaveBeenCalled();
+      expect(h.updates[0].patch.whatsapp_status).toBe(marketingConsent ? 'phone_opt_out' : 'not_allowed');
+    }
+  });
   it('does nothing until the lifecycle switch is on', async () => {
     const h = harness([{}]);
     const summary = await dispatchDueTouchpoints(h.store, {}, NOW);
@@ -130,6 +143,6 @@ describe('post-order dispatcher', () => {
     const sql = readFileSync('supabase/schemas/public/post_order_onboarding.sql', 'utf8');
     expect(sql).toContain("('delivered_guide', 0), ('day3_checkin', 3), ('day7_plan', 7), ('review_invite', 14), ('supply_check', 21)");
     const migration = readFileSync('supabase/migrations/20261218200000_post_order_onboarding.sql', 'utf8');
-    expect(migration).toContain(sql.slice(sql.indexOf('create table public.post_order_touchpoints')));
+    expect(migration).toContain(sql.slice(sql.indexOf('create table public.post_order_touchpoints'),sql.indexOf('create or replace function public.issue_honest_review_credit')));
   });
 });

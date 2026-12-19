@@ -99,6 +99,7 @@ create or replace function public.issue_honest_review_credit()
 returns trigger language plpgsql security definer set search_path = '' as $$
 declare
   o record;
+  credit_id uuid;
 begin
   if new.status <> 'published' or old.status = 'published' or new.order_id is null or not new.verified_purchase then
     return new;
@@ -107,7 +108,7 @@ begin
   if o.id is null or o.email is null then return new; end if;
   insert into public.store_credit_ledger (customer_email, user_id, delta_zar, reason, review_id, order_id)
   values (o.email, o.user_id, 30, 'honest_review', new.id, new.order_id)
-  on conflict do nothing;
+  on conflict do nothing returning id into credit_id;
   if found then
     new.store_credit_zar := 30;
     insert into public.email_outbox (user_id, recipient_email, template, payload, idempotency_key, status, send_at)
@@ -117,7 +118,7 @@ begin
       'text', concat_ws(E'\n',
         'Hi' || coalesce(' ' || split_part(o.customer_name, ' ', 1), '') || ',', '',
         'Thank you for your honest review. It is now published on our website, marked "Received R30 store credit".', '',
-        'We have added R30 store credit to your account for your next order. Reply to this email if you have any questions.', '',
+        'Use this private R30 code at checkout with the email address that received it: ' || credit_id::text || '. Keep this code private.', '',
         '— Peptide South Africa')
     ), 'review_credit:' || new.id::text, 'queued', now())
     on conflict do nothing;

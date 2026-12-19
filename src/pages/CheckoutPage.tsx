@@ -48,6 +48,7 @@ export default function CheckoutPage() {
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [summaryOpen, setSummaryOpen] = useState(false);
+  const [creditCode, setCreditCode] = useState("");
   const [partnerCode, setPartnerCode] = useState("");
 
   const [form, setForm] = useState<CheckoutForm>(() => {
@@ -117,6 +118,9 @@ export default function CheckoutPage() {
     [totalPrice],
   );
 
+  const reviewCredit = creditCode.trim().toLowerCase();
+  const payable = shippingMath.grandTotal - (reviewCredit ? 30 : 0);
+
   if (items.length === 0) {
     return (
       <div className="container py-32 text-center">
@@ -142,9 +146,9 @@ export default function CheckoutPage() {
     setCheckoutError("");
     setBusy(true);
     const offer = currentOffer();
-    trackEvent({ event: "checkout_started", props: { displayed_price_zar: shippingMath.grandTotal, item_count: items.length, ...(offer ? { offer_id: offer.offer_id } : {}) } });
+    trackEvent({ event: "checkout_started", props: { displayed_price_zar: payable, item_count: items.length, ...(offer ? { offer_id: offer.offer_id } : {}) } });
     try {
-      const state = await startEftCheckout({ items, form, partnerCode });
+      const state = await startEftCheckout({ items, form, partnerCode, reviewCredit });
       try {
         window.sessionStorage.setItem(EFT_SESSION_KEY, JSON.stringify(state));
         window.sessionStorage.setItem(FORM_KEY, JSON.stringify({
@@ -224,6 +228,13 @@ export default function CheckoutPage() {
                       onChange={(event) => setField("whatsappConsent", event.target.value === "yes")}>
                       <option value="no">No WhatsApp updates</option>
                       <option value="yes">{CHECKOUT_CONSENT_STATEMENTS.whatsapp}</option>
+                    </select>
+                  </label>
+                  <label className="block space-y-1 text-sm font-medium">
+                    <span>Optional marketing updates</span>
+                    <select value={form.marketingConsent ? "yes" : "no"} className={inputCls} onChange={e => setField("marketingConsent", e.target.value === "yes")}>
+                      <option value="no">No marketing updates</option>
+                      <option value="yes">{CHECKOUT_CONSENT_STATEMENTS.marketing}</option>
                     </select>
                   </label>
                   <div className="grid grid-cols-2 gap-3">
@@ -340,6 +351,14 @@ export default function CheckoutPage() {
               </section>
 
               <details>
+                <summary className="cursor-pointer text-sm text-muted-foreground">Use R30 review credit</summary>
+                <label className="mt-3 block text-sm">
+                  Private credit code from your review email
+                  <input type="password" autoComplete="off" value={creditCode} onChange={e => setCreditCode(e.target.value)} maxLength={36} className={inputCls} />
+                </label>
+                <p className="mt-1 text-xs">Use the email address that earned the credit. We verify the code when you place the order.</p>
+              </details>
+              <details>
                 <summary className="cursor-pointer text-sm text-muted-foreground">Have a partner code?</summary>
                 <label className="mt-3 block space-y-1 text-sm">
                   <span>Partner code (optional)</span>
@@ -353,7 +372,7 @@ export default function CheckoutPage() {
                 data-testid="pay-now-button">
                 {busy
                   ? (<><Loader2 className="h-4 w-4 animate-spin" /> Reserving your order…</>)
-                  : (<><Landmark className="h-4 w-4" /> Place order — get EFT details · {formatZAR(shippingMath.grandTotal)}</>)}
+                  : (<><Landmark className="h-4 w-4" /> Place order — get EFT details · {formatZAR(payable)}</>)}
               </button>
               <p className="hidden lg:flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
                 <Lock className="h-3.5 w-3.5" /> Secure checkout · EFT bank transfer · ZAR
@@ -371,7 +390,7 @@ export default function CheckoutPage() {
             >
               <span>Order summary</span>
               <span className="flex items-center gap-2">
-                {formatZAR(shippingMath.grandTotal)}
+                {formatZAR(payable)}
                 <ChevronDown className={`h-4 w-4 ${summaryOpen ? "rotate-180" : ""}`} aria-hidden />
               </span>
             </button>
@@ -410,7 +429,7 @@ export default function CheckoutPage() {
                     : <span className="text-foreground">{formatZAR(shippingMath.ship)}</span>}
                 </div>
                 <div className="flex justify-between pt-2 font-display text-base font-bold text-foreground">
-                  <span>Total</span><span data-testid="checkout-total">{formatZAR(shippingMath.grandTotal)}</span>
+                  <span>{reviewCredit ? "Total with R30 credit (subject to verification)" : "Total"}</span><span data-testid="checkout-total">{formatZAR(payable)}</span>
                 </div>
               </div>
             </div>
@@ -424,7 +443,7 @@ export default function CheckoutPage() {
             className="flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-hero-gradient px-3 py-2 text-center font-bold text-primary-foreground shadow-glow transition-all hover:opacity-90 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60">
             {busy
               ? (<><Loader2 className="h-4 w-4 animate-spin" /> Reserving your order…</>)
-              : (<>Place order · {formatZAR(shippingMath.grandTotal)}</>)}
+              : (<>Place order · {formatZAR(payable)}</>)}
           </button>
           <p id="mobile-payment-next" className="mt-1.5 flex items-center justify-center gap-1.5 text-xs text-muted-foreground">
             <Lock className="h-3 w-3" /> Get your EFT details next

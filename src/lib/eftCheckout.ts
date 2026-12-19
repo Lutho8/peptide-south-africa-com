@@ -91,6 +91,7 @@ export function checkoutTotals(totalPrice: number) {
 
 interface StartEftArgs {
   partnerCode?: string;
+  reviewCredit?: string;
   items: CartItem[];
   form: CheckoutForm;
 }
@@ -134,10 +135,11 @@ function newRequestId(): string {
   return hex.replace(/^(.{8})(.{4})(.{4})(.{4})(.{12})$/, "$1-$2-$3-$4-$5");
 }
 
-export function getOrCreateEftRequestId(selections: CheckoutSelection[], form: CheckoutForm): string {
+export function getOrCreateEftRequestId(selections: CheckoutSelection[], form: CheckoutForm, creditFingerprint = ""): string {
   const fingerprint = JSON.stringify({
     catalogVersion: CATALOG_VERSION,
     selections,
+    creditFingerprint,
     customer: {
       firstName: form.firstName.trim(),
       lastName: form.lastName.trim(),
@@ -219,12 +221,16 @@ export async function startEftCheckout({
   items,
   form,
   partnerCode,
+  reviewCredit = "",
 }: StartEftArgs): Promise<EftInstructionsState> {
   const selections = toCheckoutSelections(items);
   // Local quote is display-only. The server endpoint independently recomputes
   // the same selection and is the sole authority for the order amount.
   quoteCheckout(selections);
-  const requestId = getOrCreateEftRequestId(selections, form);
+  const creditFingerprint = reviewCredit
+    ? Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(reviewCredit))), b => b.toString(16).padStart(2, "0")).join("")
+    : "";
+  const requestId = getOrCreateEftRequestId(selections, form, creditFingerprint);
 
   const { data: sessionData } = await supabase.auth.getSession();
   const accessToken = sessionData.session?.access_token;
@@ -242,10 +248,12 @@ export async function startEftCheckout({
       lastName: form.lastName,
       email: form.email,
       partnerCode,
+      reviewCredit: reviewCredit || null,
       delivery: { phone: form.phone.trim(), suburb: form.suburb.trim(), address_line_1: form.address1.trim(), city: form.city.trim(), province: form.region.trim(), postal_code: form.postalCode.trim() },
       consent: {
         researchPurchaseAcknowledged: form.researchPurchaseAcknowledged,
         marketingConsent: form.marketingConsent,
+        whatsappMarketingVersion: "2026-12-19",
         whatsappConsent: form.whatsappConsent,
         policyVersion: CHECKOUT_POLICY_VERSION,
         reportScopeVersion: REPORT_SCOPE_VERSION,

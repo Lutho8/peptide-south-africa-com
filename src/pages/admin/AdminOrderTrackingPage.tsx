@@ -11,6 +11,8 @@ import { supabase } from "@/integrations/supabase/client";
 export default function AdminOrderTrackingPage() {
   const { loading, user, isAdmin, roleLoading } = useAuth();
   const [orderReference, setOrderReference] = useState("");
+  const [deliveryTime, setDeliveryTime] = useState("");
+  const [confirmDelivery, setConfirmDelivery] = useState(false);
   const [waybill, setWaybill] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -50,7 +52,7 @@ export default function AdminOrderTrackingPage() {
       const response = await fetch("/api/admin-order-waybill", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session.access_token}` },
-        body: JSON.stringify({ orderReference, waybill }),
+        body: JSON.stringify({ orderReference, waybill, deliveredAt: confirmDelivery ? new Date(deliveryTime).toISOString() : undefined }),
         referrerPolicy: "no-referrer",
       });
       const result = await response.json();
@@ -58,7 +60,8 @@ export default function AdminOrderTrackingPage() {
         setError(result.error || "The waybill could not be saved.");
         return;
       }
-      setSaved(`Waybill ${result.waybill} is available to the customer on order ${result.orderReference}.`);
+      setDeliveryTime("");
+      setSaved(result.deliveredAt ? `Delivery recorded for ${result.orderReference}.` : `Waybill ${result.waybill} is available to the customer on order ${result.orderReference}.`);
       setOrderReference("");
       setWaybill("");
       void queue.refetch();
@@ -100,7 +103,14 @@ export default function AdminOrderTrackingPage() {
             <Label htmlFor="courier-waybill">The Courier Guy waybill</Label>
             <Input id="courier-waybill" value={waybill} onChange={(event) => setWaybill(event.target.value)} required maxLength={64} disabled={saving} autoComplete="off" spellCheck={false} />
           </div>
-          <Button type="submit" disabled={saving}>{saving ? "Saving…" : "Save waybill"}</Button>
+          <label className="flex items-center gap-2">
+            <input type="checkbox" checked={confirmDelivery} onChange={e => setConfirmDelivery(e.target.checked)} />
+            Record courier-confirmed delivery for this saved waybill
+          </label>
+          {confirmDelivery && <label className="block">Confirmed delivery time ({Intl.DateTimeFormat().resolvedOptions().timeZone})
+            <Input type="datetime-local" required value={deliveryTime} onChange={e => setDeliveryTime(e.target.value)} />
+          </label>}
+          <Button type="submit" disabled={saving}>{saving ? "Saving…" : confirmDelivery ? "Confirm delivery" : "Save waybill"}</Button>
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           {saved && <p role="status" className="text-sm">{saved}</p>}
         </form>

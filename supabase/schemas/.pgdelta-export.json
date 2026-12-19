@@ -202,7 +202,8 @@
     "public/partner_programme_v2.sql",
     "_cluster/publications.sql",
     "public/partner_programme_operations.sql",
-    "public/post_order_onboarding.sql"
+    "public/post_order_onboarding.sql",
+    "public/onboarding_fulfilment.sql"
   ],
   "profile": "supabase",
   "defaultOwner": "postgres",
@@ -406,6 +407,7 @@
     "tracker/types/subscription_status.sql",
     "public/partner_programme_v2.sql",
     "public/partner_programme_operations.sql",
-    "public/post_order_onboarding.sql"
+    "public/post_order_onboarding.sql",
+    "public/onboarding_fulfilment.sql"
   ]
 }
