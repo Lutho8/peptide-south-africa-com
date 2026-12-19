@@ -5,6 +5,7 @@
 // Disabled unless POST_ORDER_LIFECYCLE_ENABLED=true.
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { CHECKOUT_CONSENT_STATEMENTS } from '../_shared/checkout-consent.ts';
 import { dispatchDueTouchpoints, type DispatchStore } from '../_shared/post-order-dispatch.ts';
 
 Deno.serve(async (req) => {
@@ -14,6 +15,12 @@ Deno.serve(async (req) => {
 
   const supabase = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
   const store: DispatchStore = {
+    async isSuppressed(phone) {
+      if (!phone) return true;
+      const {data,error} = await supabase.rpc('whatsapp_is_suppressed',{p_phone:phone});
+      if (error || typeof data !== 'boolean') throw new Error('suppression_lookup_unavailable');
+      return data;
+    },
     async dueTouchpoints(nowIso, limit) {
       const { data, error } = await supabase
         .from('post_order_touchpoints')
@@ -34,7 +41,7 @@ Deno.serve(async (req) => {
       if (!order) return null;
       const { data: consent } = await supabase
         .from('checkout_consents')
-        .select('marketing_consent, whatsapp_consent')
+        .select('marketing_consent, whatsapp_consent, statements')
         .eq('order_id', orderId)
         .maybeSingle();
       const { data: psa } = await supabase
@@ -45,6 +52,7 @@ Deno.serve(async (req) => {
       return {
         order,
         marketingConsent: consent?.marketing_consent === true,
+        whatsappMarketingConsent: consent?.marketing_consent === true && consent?.statements?.whatsappMarketingVersion === "2026-12-19" && consent?.statements?.marketing === CHECKOUT_CONSENT_STATEMENTS.marketing,
         whatsappConsent: consent?.whatsapp_consent === true,
         paymentReference: typeof psa?.payment_reference === 'string' ? psa.payment_reference : null,
       };

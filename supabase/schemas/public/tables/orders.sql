@@ -25,6 +25,7 @@ CREATE TABLE "public"."orders" (
   "customer_phone"        text,
   "shipping_address"      jsonb                    NOT NULL DEFAULT '{}'::jsonb,
   "order_items"           jsonb                    NOT NULL DEFAULT '[]'::jsonb,
+  "review_credit_id" uuid,
   "checkout_request_id"   uuid,
   CONSTRAINT "orders_order_items_array" CHECK ((jsonb_typeof(order_items) = 'array'::text)),
   CONSTRAINT "orders_pkey" PRIMARY KEY (id),

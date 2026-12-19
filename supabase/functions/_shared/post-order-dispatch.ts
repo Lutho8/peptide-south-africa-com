@@ -22,7 +22,7 @@ import {
   type SupplyAnswer,
   type Touchpoint,
 } from './post-order.ts';
-import { sendWhatsAppTemplate, whatsAppConfig, type WhatsAppSendResult } from './whatsapp-cloud.ts';
+import { toWhatsAppNumber, sendWhatsAppTemplate, whatsAppConfig, type WhatsAppSendResult } from './whatsapp-cloud.ts';
 
 export interface TouchpointRow {
   id: string;
@@ -45,6 +45,7 @@ export interface OrderContext {
   };
   marketingConsent: boolean;
   whatsappConsent: boolean;
+  whatsappMarketingConsent: boolean;
   paymentReference: string | null;
 }
 
@@ -60,6 +61,7 @@ export interface TouchpointPatch {
 }
 
 export interface DispatchStore {
+  isSuppressed(phone: string): Promise<boolean>;
   dueTouchpoints(nowIso: string, limit: number): Promise<TouchpointRow[]>;
   orderContext(orderId: string): Promise<OrderContext | null>;
   queueEmail(row: {
@@ -114,7 +116,7 @@ export async function dispatchDueTouchpoints(
 
     const consentRequired = CONSENT_REQUIRED_TOUCHPOINTS.has(row.touchpoint);
     const emailAllowed = !!ctx.order.customer_email && (!consentRequired || ctx.marketingConsent);
-    const whatsappAllowed = ctx.whatsappConsent && !!ctx.order.customer_phone;
+    const whatsappAllowed = ctx.whatsappConsent && !!ctx.order.customer_phone && (row.touchpoint === "delivered_guide" || ctx.whatsappMarketingConsent);
     if (!emailAllowed && !whatsappAllowed) { await skip(consentRequired ? 'no_consent' : 'no_contact'); continue; }
 
     const orderReference = ctx.paymentReference || ctx.order.public_ref || 'your order';
@@ -177,6 +179,8 @@ export async function dispatchDueTouchpoints(
           const link = await whatsappLink(row, ctx, linkSecret, now);
           if (!link) {
             whatsapp = { status: 'disabled', reason: 'no_content' };
+          } else if (await store.isSuppressed(toWhatsAppNumber(ctx.order.customer_phone) ?? '')) {
+            whatsapp = {status:'disabled', reason:'phone_opt_out'};
           } else {
             const firstName = ctx.order.customer_name?.trim().split(/\s+/)[0] || 'there';
             whatsapp = await sendWhatsAppTemplate(

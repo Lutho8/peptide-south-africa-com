@@ -138,7 +138,7 @@ Deno.serve(async (req)=>{
       return json({ error: 'invalid existing order', code: 'BAD_REQUEST' }, 400);
     }
     let orderQuery = admin.from('orders')
-      .select('id, user_id, total, currency, order_description');
+      .select('id, user_id, total, currency, order_description, review_credit_id, status');
     orderQuery = requestedOrderId
       ? orderQuery.eq('id', requestedOrderId)
       : orderQuery.eq('checkout_request_id', requestId);
@@ -152,11 +152,11 @@ Deno.serve(async (req)=>{
     }
     if (!order) {
       const inserted = await admin.from('orders').insert(orderPayload)
-        .select('id, user_id, total, currency, order_description').single();
+        .select('id, user_id, total, currency, order_description, review_credit_id, status').single();
       order = inserted.data;
       if (inserted.error && (inserted.error as { code?: string }).code === '23505') {
         const raced = await admin.from('orders')
-          .select('id, user_id, total, currency, order_description')
+          .select('id, user_id, total, currency, order_description, review_credit_id, status')
           .eq('checkout_request_id', requestId)
           .maybeSingle();
         order = raced.data;
@@ -171,7 +171,8 @@ Deno.serve(async (req)=>{
     }
     const requestMatches = order.user_id === userId
       && String(order.currency).toUpperCase() === PRICING.currency
-      && Math.abs(Number(order.total) - quote.total) <= 0.01
+      && (!order.review_credit_id || ['pending','paid'].includes(order.status))
+      && Math.abs(Number(order.total) - (quote.total - (order.review_credit_id ? 30 : 0))) <= 0.01
       && String(order.order_description ?? '') === quote.description;
     if (!requestMatches) {
       return json({ error: 'Checkout request conflicts with an earlier cart.', code: 'ORDER_CONFLICT' }, 409);
@@ -226,7 +227,7 @@ Deno.serve(async (req)=>{
         const { error: attributionError } = await admin.rpc('freeze_partner_attribution', {
           p_order_id: orderId, p_programme_key: 'wellness_b2b', p_referral_code: code,
           p_campaign_key: campaign, p_method: method, p_storefront: 'main',
-          p_commissionable_value_cents: Math.round((Number(quote.subtotal) - selections.reduce((sum, line) => sum + (line.kind === "item" && line.slug === "bac-water-bacteriostatic" ? variantPrice(line.slug, line.variantLabel) * line.quantity : 0), 0)) * 100),
+          p_commissionable_value_cents: Math.round((Number(quote.subtotal) - (order.review_credit_id ? 30 : 0) - selections.reduce((sum, line) => sum + (line.kind === "item" && line.slug === "bac-water-bacteriostatic" ? variantPrice(line.slug, line.variantLabel) * line.quantity : 0), 0)) * 100),
           p_policy_version: 'wellness-b2b-v2.0-2026-10-27',
           p_click_id: method === 'entered_code' ? null : partnerAttribution.click_id ?? null
         });

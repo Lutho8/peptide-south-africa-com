@@ -67,10 +67,15 @@ export default async function handler(request: Request): Promise<Response> {
       email?: unknown;
       consent?: unknown;
       partnerCode?: unknown;
+      reviewCredit?: unknown;
       delivery?: unknown;
     };
     try { validateStorefrontRequest((body ?? {}) as Record<string, unknown>); } catch (error) {
       return json({ error: error instanceof Error ? error.message : "Invalid offer", code: "CATALOGUE_OR_DISCOUNT_CHANGED" }, 409);
+    }
+    const credit = body.reviewCredit ?? null;
+    if (credit !== null && (typeof credit !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(credit))) {
+      return json({error:"Enter the private credit code from your review email."},400);
     }
     const requestId = body?.requestId;
     if (typeof requestId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId)) {
@@ -122,7 +127,9 @@ export default async function handler(request: Request): Promise<Response> {
       const invalid = error instanceof Error && error.message === "PARTNER_CODE_INVALID";
       return json({ error: invalid ? "That partner code is not active. Correct it or remove it to continue." : "Partner attribution is temporarily unavailable. Please retry.", code: invalid ? "PARTNER_CODE_INVALID" : "PARTNER_UNAVAILABLE" }, invalid ? 400 : 503);
     }
+    const payable = quote.total - (credit ? 30 : 0);
     const orderPayload = {
+      review_credit_id: credit,
       user_id: userId,
       customer_name: [body.firstName, body.lastName].filter(v => typeof v === 'string').join(' ').trim().slice(0,160),
       customer_email: email,
@@ -132,7 +139,7 @@ export default async function handler(request: Request): Promise<Response> {
         ? { kind: 'item', slug: selection.slug, sku: liveListing(selection.slug)?.sku, name: liveListing(selection.slug)?.name ?? selection.slug, variantLabel: selection.variantLabel ?? null, quantity: selection.quantity, unit_price: variantPrice(selection.slug, selection.variantLabel), is_accessory: selection.slug === BAC_SLUG }
         : { kind: 'mix_bundle', size: selection.size, slugs: selection.slugs, name: '5-Pack Pick & Mix', quantity: selection.quantity ?? 1, unit_price: quoteMixSlugs(selection.slugs, selection.size).total, is_accessory: false }),
       checkout_request_id: requestId,
-      total: quote.total,
+      total: payable,
       discount_code: null,
       status: "pending",
       currency: PRICING.currency,
@@ -147,7 +154,7 @@ export default async function handler(request: Request): Promise<Response> {
 
     let { data: order, error: orderError } = await admin
       .from("orders")
-      .select("id, user_id, customer_email, total, currency, order_description, shipping_address")
+      .select("id, user_id, customer_email, total, currency, order_description, shipping_address, review_credit_id, status")
       .eq("checkout_request_id", requestId)
       .maybeSingle();
 
@@ -155,16 +162,18 @@ export default async function handler(request: Request): Promise<Response> {
       const inserted = await admin
         .from("orders")
         .insert(orderPayload)
-        .select("id, user_id, customer_email, total, currency, order_description, shipping_address")
+        .select("id, user_id, customer_email, total, currency, order_description, shipping_address, review_credit_id, status")
         .single();
       order = inserted.data;
       orderError = inserted.error;
+      if (orderError?.code === "P0030") return json({error:"This credit is unavailable for this email."},409);
       if (orderError?.code === "23505") {
         const raced = await admin
           .from("orders")
-          .select("id, user_id, customer_email, total, currency, order_description, shipping_address")
+          .select("id, user_id, customer_email, total, currency, order_description, shipping_address, review_credit_id, status")
           .eq("checkout_request_id", requestId)
           .maybeSingle();
+        if (credit && !raced.data && !raced.error) return json({error:"This credit is already reserved for another order."},409);
         order = raced.data;
         orderError = raced.error;
       }
@@ -178,7 +187,9 @@ export default async function handler(request: Request): Promise<Response> {
     const requestMatches = order.user_id === userId
       && order.customer_email?.trim().toLowerCase() === email
       && String(order.currency).toUpperCase() === PRICING.currency
-      && Math.abs(Number(order.total) - quote.total) <= 0.01
+      && (order.review_credit_id ?? null) === credit
+      && (!credit || ["pending","paid"].includes(order.status))
+      && Math.abs(Number(order.total) - payable) <= 0.01
       && String(order.order_description ?? "") === quote.description;
     const addressMatches = Object.entries(delivery).every(([key,value]) => order.shipping_address?.[key] === value);
     if (!requestMatches || !addressMatches) {
@@ -216,7 +227,7 @@ export default async function handler(request: Request): Promise<Response> {
         marketing_consent: consent.marketingConsent,
         whatsapp_consent: consent.whatsappConsent === true,
         client_accepted_at: consent.clientAcceptedAt,
-        statements: CHECKOUT_CONSENT_STATEMENTS,
+        statements: { ...CHECKOUT_CONSENT_STATEMENTS, whatsappMarketingVersion: "whatsappMarketingVersion" in consent && consent.whatsappMarketingVersion === "2026-12-19" ? "2026-12-19" : null },
         source: "storefront_checkout",
       });
       if (consentInsertError) {
@@ -261,7 +272,7 @@ export default async function handler(request: Request): Promise<Response> {
     // issued, not that money has landed. Purchase fires from
     // supabase/functions/eft-reconcile once a matching bank deposit settles
     // the order.
-    return json({ ...settlement, order_id: order.id, amount: quote.total, tracking_url: trackingUrl });
+    return json({ ...settlement, order_id: order.id, amount: payable, tracking_url: trackingUrl });
   } catch (error) {
     console.error("eft-create-order failed", error instanceof Error ? error.message : "unknown error");
     return json({ error: "Checkout is temporarily unavailable. Please try again." }, 500);

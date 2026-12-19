@@ -11,6 +11,8 @@ import { supabase } from "@/integrations/supabase/client";
 export default function AdminOrderTrackingPage() {
   const { loading, user, isAdmin, roleLoading } = useAuth();
   const [orderReference, setOrderReference] = useState("");
+  const [deliveryTime, setDeliveryTime] = useState("");
+  const [confirmDelivery, setConfirmDelivery] = useState(false);
   const [waybill, setWaybill] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -35,6 +37,20 @@ export default function AdminOrderTrackingPage() {
     },
   });
 
+  const missingShipments = useQuery({
+    queryKey: ["paid-without-shipment", user?.id],
+    enabled: !!user && isAdmin && !roleLoading,
+    queryFn: async () => {
+      const { data, error } = await supabase.from("orders")
+        .select("public_ref, shipments!shipments_web_order_id_fkey()")
+        .eq("status", "paid").is("shipments", null)
+        .order("paid_at", { ascending: true, nullsFirst: false })
+        .order("created_at").order("id").limit(25);
+      if (error) throw error;
+      return data;
+    },
+  });
+
   if (loading || roleLoading) return <p className="container py-12" role="status">Checking access…</p>;
   if (!user) return <Navigate to="/auth" replace />;
   if (!isAdmin) return <Navigate to="/" replace />;
@@ -50,7 +66,7 @@ export default function AdminOrderTrackingPage() {
       const response = await fetch("/api/admin-order-waybill", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session.access_token}` },
-        body: JSON.stringify({ orderReference, waybill }),
+        body: JSON.stringify({ orderReference, waybill, deliveredAt: confirmDelivery ? new Date(deliveryTime).toISOString() : undefined }),
         referrerPolicy: "no-referrer",
       });
       const result = await response.json();
@@ -58,10 +74,12 @@ export default function AdminOrderTrackingPage() {
         setError(result.error || "The waybill could not be saved.");
         return;
       }
-      setSaved(`Waybill ${result.waybill} is available to the customer on order ${result.orderReference}.`);
+      setDeliveryTime("");
+      setSaved(result.deliveredAt ? `Delivery recorded for ${result.orderReference}.` : `Waybill ${result.waybill} is available to the customer on order ${result.orderReference}.`);
       setOrderReference("");
       setWaybill("");
       void queue.refetch();
+      void missingShipments.refetch();
     } catch {
       setError("The waybill could not be saved. Check your sign-in and try again.");
     } finally {
@@ -76,6 +94,19 @@ export default function AdminOrderTrackingPage() {
         <Link to="/admin" className="text-sm text-primary underline">Back to admin</Link>
         <h1 className="mt-4 font-display text-3xl font-bold">Order tracking</h1>
         <p className="mt-2 text-muted-foreground">After handing the parcel to The Courier Guy, enter the waybill printed on its label. Locker collection PINs come from the courier and should stay private.</p>
+        <section className="mt-6">
+          <h2 className="font-semibold">Paid orders without a shipment</h2>
+          {missingShipments.isLoading && <p role="status">Loading orders…</p>}
+          {missingShipments.isError && <p role="alert">Could not load orders without shipments.</p>}
+          {missingShipments.data?.length === 0 && <p>Every paid order has a shipment record.</p>}
+          <ol className="list-inside list-decimal">
+            {missingShipments.data?.map(order => (
+              <li key={order.public_ref}><button type="button" className="py-1 text-primary underline" onClick={() => {
+                setOrderReference(order.public_ref); setWaybill(""); setConfirmDelivery(false); setDeliveryTime("");
+              }}>{order.public_ref}</button></li>
+            ))}
+          </ol>
+        </section>
         <section className="mt-6">
           <h2 className="font-semibold">Awaiting picking · oldest payment first</h2>
           {queue.isLoading && <p role="status">Loading orders…</p>}
@@ -100,7 +131,14 @@ export default function AdminOrderTrackingPage() {
             <Label htmlFor="courier-waybill">The Courier Guy waybill</Label>
             <Input id="courier-waybill" value={waybill} onChange={(event) => setWaybill(event.target.value)} required maxLength={64} disabled={saving} autoComplete="off" spellCheck={false} />
           </div>
-          <Button type="submit" disabled={saving}>{saving ? "Saving…" : "Save waybill"}</Button>
+          <label className="flex items-center gap-2">
+            <input type="checkbox" checked={confirmDelivery} onChange={e => setConfirmDelivery(e.target.checked)} />
+            Record courier-confirmed delivery for this saved waybill
+          </label>
+          {confirmDelivery && <label className="block">Confirmed delivery time ({Intl.DateTimeFormat().resolvedOptions().timeZone})
+            <Input type="datetime-local" required value={deliveryTime} onChange={e => setDeliveryTime(e.target.value)} />
+          </label>}
+          <Button type="submit" disabled={saving}>{saving ? "Saving…" : confirmDelivery ? "Confirm delivery" : "Save waybill"}</Button>
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           {saved && <p role="status" className="text-sm">{saved}</p>}
         </form>

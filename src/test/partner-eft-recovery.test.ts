@@ -4,7 +4,7 @@ import ts from 'typescript';
 import { describe, it, expect, vi } from 'vitest';
 
 describe('EFT partner attribution failure recovery', () => {
-  it('withholds payment instructions on attribution failure and retries before creating the payable record', async () => {
+  it.each([0,30])('withholds instructions on failure and retries once with R%i of verified credit', async credit => {
     const orderId = '11111111-1111-4111-8111-111111111111';
     const userId = '22222222-2222-4222-8222-222222222222';
     let handler: (r: Request) => Promise<Response>;
@@ -16,7 +16,7 @@ describe('EFT partner attribution failure recovery', () => {
         let insert: Record<string, unknown> | null = null;
         const chain = {
           select: () => chain, eq: () => chain, limit: () => chain,
-          maybeSingle: async () => ({ data: table === 'orders' ? { id: orderId, user_id: userId, total: 1000, currency: 'ZAR', order_description: 'Fixture' } : payable, error: null }),
+          maybeSingle: async () => ({ data: table === 'orders' ? { id: orderId, user_id: userId, total: 1000-credit, review_credit_id:credit ? orderId : null, status:'pending', currency: 'ZAR', order_description: 'Fixture' } : payable, error: null }),
           insert(value: Record<string, unknown>) { insert = value; return chain; },
           then(resolve: (v: unknown) => unknown) {
             if (insert) { writes.push(table); if (table === 'psa_orders') { expect(frozen).toBe(true); payable = insert; } }
@@ -41,6 +41,7 @@ describe('EFT partner attribution failure recovery', () => {
     fail = false;
     const retried = await handler!(request());
     expect(retried.status).toBe(200); expect(writes).toEqual(['psa_orders','email_outbox','integration_logs']);
+    expect((await retried.json()).amount).toBe(1000-credit);
     const replayed = await handler!(request());
     expect(replayed.status).toBe(200); expect(writes).toEqual(['psa_orders','email_outbox','integration_logs']);
     expect(admin.rpc).toHaveBeenCalledTimes(2);

@@ -152,6 +152,9 @@ jobs:
         shell: bash
         run: docker exec -i supabase_db_eft-declarative-sandbox-ci psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/tests/partner_programme_acceptance.sql
 
+      - name: Verify delivery replay and guest credit redemption
+        run: docker exec -i supabase_db_eft-declarative-sandbox-ci psql -U postgres -d postgres -v ON_ERROR_STOP=1 < supabase/tests/onboarding_completion.sql
+
       - name: Export ephemeral local credentials
         shell: bash
         run: |

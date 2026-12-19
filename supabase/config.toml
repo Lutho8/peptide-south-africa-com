@@ -29,3 +29,6 @@ verify_jwt = false
 
 [functions.post-order-dispatcher]
 verify_jwt = false
+
+[functions.whatsapp-stop]
+verify_jwt = false

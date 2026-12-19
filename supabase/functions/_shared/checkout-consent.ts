@@ -11,7 +11,7 @@ export const CHECKOUT_CONSENT_STATEMENTS = {
   reportScope:
     "I understand that a published source or batch report describes only the submitted sample and tests shown at the time of analysis. It is not medical advice, a suitability assessment, or a guarantee of any characteristic not expressly tested.",
   marketing:
-    "I would like to receive optional product, batch and research updates from Peptide South Africa. I can unsubscribe at any time.",
+    "I would like to receive optional check-ins, review invitations and reorder reminders by email and, if selected above, WhatsApp. I can unsubscribe at any time.",
   whatsapp:
     "Send my order updates, vial guide and supply check-ins on WhatsApp to the mobile number above. I can reply STOP at any time.",
 } as const;

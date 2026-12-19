@@ -22,7 +22,7 @@ export default async function handler(request: Request): Promise<Response> {
   if (roleError) return unavailable();
   if (isAdmin !== true) return reply({ error: 'PSA administrator access is required.' }, 403);
 
-  let body: { orderReference?: unknown; waybill?: unknown } | null;
+  let body: { orderReference?: unknown; waybill?: unknown; deliveredAt?: unknown } | null;
   try {
     body = await readJsonBody(request, 1024) as typeof body;
   } catch (error) {
@@ -54,9 +54,33 @@ export default async function handler(request: Request): Promise<Response> {
   if (order.status !== 'paid') return reply({ error: 'This order is awaiting payment or is closed.' }, 409);
 
   const { data: shipment, error: shipmentError } = await admin.from('shipments')
-    .select('id,courier,tracking_number,status,updated_at').eq('web_order_id', order.id).maybeSingle();
+    .select('id,courier,tracking_number,status,updated_at,delivered_at').eq('web_order_id', order.id).maybeSingle();
   if (shipmentError) return unavailable();
+  if (body?.deliveredAt !== undefined) {
+    const at = typeof body.deliveredAt === 'string' ? Date.parse(body.deliveredAt) : NaN;
+    if (!Number.isFinite(at) || at > Date.now() || new Date(at).toISOString() !== body.deliveredAt) {
+      return reply({error:'Enter the delivery date and time confirmed by the courier.'},400);
+    }
+    if (!shipment || courierGuyWaybill(shipment.courier,shipment.tracking_number) !== waybill) {
+      return reply({error:'The confirmed waybill must match the saved waybill for this order.'},409);
+    }
+    if (shipment.delivered_at) {
+      if (Date.parse(shipment.delivered_at) !== at) return reply({error:'This shipment already has a different delivery time.'},409);
+      return reply({orderReference:reference,waybill,deliveredAt:shipment.delivered_at});
+    }
+    if (['cancelled','returned'].includes(shipment.status)) return reply({error:'This shipment is closed.'},409);
+    const {data,error} = await admin.from('shipments').update({status:'delivered',delivered_at:body.deliveredAt})
+      .eq('id',shipment.id).eq('updated_at',shipment.updated_at).is('delivered_at',null).select('id').maybeSingle();
+    if (error || !data) return reply({error:'Delivery could not be recorded. Check packing records and the current shipment before retrying.'},409);
+    return reply({orderReference:reference,waybill,deliveredAt:body.deliveredAt});
+  }
   if (!shipment) {
+    if (psaOrderId === null) {
+      const {data: paymentOrder, error} = await admin.from('psa_orders').select('id')
+        .eq('unified_order_id', order.id).eq('payment_method','eft_capitec').maybeSingle();
+      if (error) return unavailable();
+      psaOrderId = paymentOrder?.id ?? null;
+    }
     const shippingMethods = ['postnet_to_postnet', 'cape_town_local', 'paxi_accessories'];
     const { error } = await admin.from('shipments').insert({
       web_order_id: order.id,
